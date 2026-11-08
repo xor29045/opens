@@ -32,7 +32,7 @@ func usage() {
   ops keys generate --dir DIR --kid KID   (Ed25519 key pair for JWT signing)
   ops job run NAME                        (renewal_invoices, expire_periods, reconcile_payments, recompute_publication, purge)
   ops health check URL                    (container healthcheck, exits 1 if not 200)
-  ops dev ipn PAYMENT_ID STATUS [API_URL] (development only: signed IPN for the fake provider;
+  ops dev ipn PAYMENT_ID STATUS [API_URL] [PRICE] (development only: signed IPN for the fake provider;
                                           STATUS = finished | partially_paid | expired ...)`)
 	os.Exit(2)
 }
@@ -143,12 +143,16 @@ func devIPN(args []string) error {
 		secret = "fake-ipn-secret"
 	}
 	api := "http://127.0.0.1:8080/api/v1/webhooks/nowpayments"
-	if len(args) > 2 {
+	if len(args) > 2 && args[2] != "" {
 		api = args[2]
+	}
+	price := "500"
+	if len(args) > 3 {
+		price = args[3]
 	}
 	body, _ := json.Marshal(map[string]any{
 		"payment_id": json.Number(strconv.FormatInt(time.Now().UnixNano()/1000, 10)), "payment_status": args[1], "order_id": args[0],
-		"price_amount": json.Number("500"), "price_currency": "eur", "pay_amount": json.Number("0.0123"),
+		"price_amount": json.Number(price), "price_currency": "eur", "pay_amount": json.Number("0.0123"),
 		"actually_paid": json.Number("0.0123"), "pay_currency": "btc",
 	})
 	sig, err := payment.SignIPN([]byte(secret), body)

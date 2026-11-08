@@ -48,6 +48,7 @@ type CatalogRow struct {
 	EstablishmentID   uuid.UUID
 	EstablishmentSlug string
 	EstablishmentName string
+	Independent       bool
 	CityName          *string
 	CitySlug          *string
 	RegionName        *string
@@ -69,9 +70,15 @@ func (r *CatalogRepo) published(ctx context.Context) *gorm.DB {
 		Where("p.is_published AND p.deleted_at IS NULL")
 }
 
+// An independent has no house to show: her establishment stays out of public cards (ADR-028).
+const (
+	independentExpr    = `(p.user_id IS NOT NULL AND p.user_id = e.manager_user_id)`
+	publicHouseNameSQL = `CASE WHEN ` + independentExpr + ` THEN '' ELSE e.display_name END AS establishment_name`
+)
+
 const catalogSelect = `p.id, p.slug, p.display_name, p.headline, p.price_from_cents, p.published_at,
 	p.height_cm, p.hair_color, p.eye_color, p.body_type, p.languages,
-	e.id AS establishment_id, e.slug AS establishment_slug, e.display_name AS establishment_name,
+	e.id AS establishment_id, e.slug AS establishment_slug, ` + publicHouseNameSQL + `, ` + independentExpr + ` AS independent,
 	c.name AS city_name, c.slug AS city_slug, rg.name AS region_name, rg.slug AS region_slug`
 
 // applyFilters narrows published profiles (catalogue and "Découvrir" deck).

@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { Button, Dialog, Field, Stack, Table, Text, Textarea, Portal, Box } from '@chakra-ui/react';
 import { EmptyState, PageLoader, ErrorState } from '../../components/ui';
 import { describeError } from '../../lib/api/problem';
+import { useT } from '../../i18n/useT';
 
 export interface Column<T> {
   key: string;
@@ -61,13 +62,14 @@ export function ActionDialog({ trigger, title, description, confirmLabel, withRe
   danger?: boolean;
   onConfirm: (reason: string) => Promise<unknown>;
 }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const submit = async () => {
     if (withReason && reason.trim() === '') {
-      setError('Le motif est obligatoire.');
+      setError(t('dashboardShared.reasonRequired'));
       return;
     }
     setBusy(true);
@@ -99,7 +101,7 @@ export function ActionDialog({ trigger, title, description, confirmLabel, withRe
                 <Text>{description}</Text>
                 {withReason && (
                   <Field.Root required>
-                    <Field.Label>Motif</Field.Label>
+                    <Field.Label>{t('dashboardShared.reasonLabel')}</Field.Label>
                     <Textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={3} maxLength={500} />
                   </Field.Root>
                 )}
@@ -108,7 +110,7 @@ export function ActionDialog({ trigger, title, description, confirmLabel, withRe
             </Dialog.Body>
             <Dialog.Footer>
               <Dialog.ActionTrigger asChild>
-                <Button variant="outline" disabled={busy}>Annuler</Button>
+                <Button variant="outline" disabled={busy}>{t('dashboardShared.cancel')}</Button>
               </Dialog.ActionTrigger>
               <Button colorPalette={danger ? 'red' : 'blue'} onClick={submit} loading={busy}>{confirmLabel}</Button>
             </Dialog.Footer>

@@ -10,6 +10,7 @@ import { api } from '../../lib/api/client';
 import { ApiError, describeError, messageFor } from '../../lib/api/problem';
 import { zodResolver } from '../../lib/forms';
 import { contactTypes, visibilities, profileLabels } from '../profile/profileApi';
+import { useT } from '../../i18n/useT';
 import type { components } from '../../lib/api/schema';
 
 type Establishment = components['schemas']['Establishment'];
@@ -28,21 +29,23 @@ type Values = z.infer<typeof schema>;
 
 interface ContactRow { type: string; value: string; visibility: string; is_verification_phone: boolean }
 
-function Inner() {
+function Inner({ independent }: { independent: boolean }) {
+  const base = independent ? '/professional/me/establishment' : '/manager/establishment';
   const qc = useQueryClient();
-  const est = useQuery({ queryKey: ['manager', 'establishment'], queryFn: ({ signal }) => api<Establishment>('/manager/establishment', { signal }) });
+  const est = useQuery({ queryKey: ['manager', 'establishment'], queryFn: ({ signal }) => api<Establishment>(base, { signal }) });
   const regions = useQuery({ queryKey: ['regions'], queryFn: ({ signal }) => api<{ items: Region[] }>('/regions', { auth: false, signal }) });
   return (
     <QueryBlock isPending={est.isPending || regions.isPending} isError={est.isError || regions.isError} error={est.error ?? regions.error}
       onRetry={() => { est.refetch(); regions.refetch(); }}>
       {est.data && regions.data && (
-        <Form est={est.data} regions={regions.data.items} onSaved={() => qc.invalidateQueries({ queryKey: ['manager'] })} />
+        <Form base={base} independent={independent} est={est.data} regions={regions.data.items} onSaved={() => qc.invalidateQueries({ queryKey: ['manager'] })} />
       )}
     </QueryBlock>
   );
 }
 
-function Form({ est, regions, onSaved }: { est: Establishment; regions: Region[]; onSaved: () => void }) {
+function Form({ base, independent, est, regions, onSaved }: { base: string; independent: boolean; est: Establishment; regions: Region[]; onSaved: () => void }) {
+  const t = useT();
   const [serverError, setServerError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [contacts, setContacts] = useState<ContactRow[]>(() => est.contacts.map((c) => ({ ...c, is_verification_phone: c.is_verification_phone ?? false })));
@@ -62,7 +65,7 @@ function Form({ est, regions, onSaved }: { est: Establishment; regions: Region[]
     setMessage(null);
     try {
       const hours = est.opening_hours;
-      await api('/manager/establishment', {
+      await api(base, {
         method: 'PUT',
         body: {
           display_name: v.display_name, legal_name: v.legal_name,
@@ -70,11 +73,11 @@ function Form({ est, regions, onSaved }: { est: Establishment; regions: Region[]
           address: v.address || null, address_public: v.address_public,
         },
       });
-      await api('/manager/establishment/contacts', {
+      await api(`${base}/contacts`, {
         method: 'PUT',
         body: { contacts: contacts.filter((c) => c.value.trim()).map((c) => ({ type: c.type, value: c.value.trim(), visibility: c.visibility, is_verification_phone: c.is_verification_phone })) },
       });
-      setMessage('Fiche enregistrée.');
+      setMessage(independent ? t('manager.establishmentForm.savedIndependent') : t('manager.establishmentForm.savedManager'));
       onSaved();
     } catch (e) {
       if (e instanceof ApiError) {
@@ -90,76 +93,80 @@ function Form({ est, regions, onSaved }: { est: Establishment; regions: Region[]
     <Stack gap="6">
       <form onSubmit={save} noValidate>
         <Stack gap="6">
-          <Section title="Identité de la maison">
+          <Section title={independent ? t('manager.establishmentForm.identityTitleIndependent') : t('manager.establishmentForm.identityTitleManager')}>
             <Grid templateColumns={{ base: '1fr', md: '1fr 1fr' }} gap="4">
               <Field.Root invalid={!!errors.display_name} required>
-                <Field.Label>Nom commercial</Field.Label>
+                <Field.Label>{independent ? t('manager.establishmentForm.displayNameLabelIndependent') : t('manager.establishmentForm.displayNameLabelManager')}</Field.Label>
                 <Input {...register('display_name')} maxLength={80} />
                 {errors.display_name && <Field.ErrorText>{messageFor(errors.display_name.message ?? '')}</Field.ErrorText>}
               </Field.Root>
               <Field.Root invalid={!!errors.legal_name}>
-                <Field.Label>Raison sociale (facultatif)</Field.Label>
+                <Field.Label>{independent ? t('manager.establishmentForm.legalNameLabelIndependent') : t('manager.establishmentForm.legalNameLabelManager')}</Field.Label>
                 <Input {...register('legal_name')} maxLength={160} />
-                <Field.HelperText>Utilisée uniquement sur tes factures.</Field.HelperText>
+                <Field.HelperText>{t('manager.establishmentForm.legalNameHelp')}</Field.HelperText>
                 {errors.legal_name && <Field.ErrorText>{messageFor(errors.legal_name.message ?? '')}</Field.ErrorText>}
               </Field.Root>
             </Grid>
           </Section>
 
-          <Section title="Localisation">
+          <Section title={t('manager.establishmentForm.locationTitle')}>
+            {independent && (
+              <Text fontSize="sm" color="fg.muted" mb="3">{t('manager.establishmentForm.locationHintIndependent')}</Text>
+            )}
             <Grid templateColumns={{ base: '1fr', md: '1fr 1fr 1fr' }} gap="4">
               <Field.Root>
-                <Field.Label>Région</Field.Label>
+                <Field.Label>{t('manager.establishmentForm.regionLabel')}</Field.Label>
                 <NativeSelect.Root><NativeSelect.Field {...register('region_id', { onChange: () => setValue('city_id', '') })}>
-                  <option value="">Choisir</option>
+                  <option value="">{t('manager.establishmentForm.choosePlaceholder')}</option>
                   {regions.filter((r) => r.kind === 'REGION').sort((a, b) => a.name.localeCompare(b.name, 'fr')).map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
                 </NativeSelect.Field></NativeSelect.Root>
               </Field.Root>
               <Field.Root>
-                <Field.Label>Département</Field.Label>
+                <Field.Label>{t('manager.establishmentForm.cityLabel')}</Field.Label>
                 <NativeSelect.Root disabled={!regionId}><NativeSelect.Field {...register('city_id')}>
-                  <option value="">Choisir</option>
+                  <option value="">{t('manager.establishmentForm.choosePlaceholder')}</option>
                   {cities.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                 </NativeSelect.Field></NativeSelect.Root>
               </Field.Root>
               <Field.Root>
-                <Field.Label>Adresse (facultative)</Field.Label>
+                <Field.Label>{t('manager.establishmentForm.addressLabel')}</Field.Label>
                 <Input {...register('address')} maxLength={300} />
               </Field.Root>
             </Grid>
             <Checkbox.Root mt="3" checked={watch('address_public')} onCheckedChange={(d) => setValue('address_public', d.checked === true, { shouldDirty: true })}>
               <Checkbox.HiddenInput />
               <Checkbox.Control />
-              <Checkbox.Label>Afficher l’adresse publiquement</Checkbox.Label>
+              <Checkbox.Label>{t('manager.establishmentForm.addressPublicLabel')}</Checkbox.Label>
             </Checkbox.Root>
           </Section>
 
-          <Section title="Présentation">
+          {/* An independent writes her presentation and contacts on her profile. */}
+          {!independent && <Section title={t('manager.establishmentForm.presentationTitle')}>
             <Field.Root>
-              <Field.Label>Description</Field.Label>
+              <Field.Label>{t('manager.establishmentForm.descriptionLabel')}</Field.Label>
               <Textarea rows={5} {...register('description')} maxLength={5000} />
             </Field.Root>
-          </Section>
+          </Section>}
 
-          <Section title="Coordonnées">
+          {!independent && <Section title={t('manager.establishmentForm.contactsTitle')}>
             <Stack gap="3">
               <Text fontSize="sm" color="fg.muted">
-                Tu peux marquer un téléphone comme « numéro pour la plateforme » : il sert uniquement à te joindre (par exemple pour réinitialiser ton mot de passe) et n’est jamais affiché.
+                {t('manager.establishmentForm.contactsHint')}
               </Text>
               {contacts.map((c, i) => (
                 <HStack key={i} align="flex-end" wrap="wrap">
                   <Field.Root w="40">
-                    <Field.Label>Type</Field.Label>
+                    <Field.Label>{t('manager.establishmentForm.contactTypeLabel')}</Field.Label>
                     <NativeSelect.Root><NativeSelect.Field value={c.type} onChange={(e) => setContacts(contacts.map((x, j) => (j === i ? { ...x, type: e.target.value } : x)))}>
-                      {contactTypes.map((t) => <option key={t} value={t}>{profileLabels.contactType[t]}</option>)}
+                      {contactTypes.map((ct) => <option key={ct} value={ct}>{profileLabels.contactType[ct]}</option>)}
                     </NativeSelect.Field></NativeSelect.Root>
                   </Field.Root>
                   <Field.Root w={{ base: 'full', md: '60' }}>
-                    <Field.Label>Valeur</Field.Label>
+                    <Field.Label>{t('manager.establishmentForm.contactValueLabel')}</Field.Label>
                     <Input value={c.value} onChange={(e) => setContacts(contacts.map((x, j) => (j === i ? { ...x, value: e.target.value } : x)))} />
                   </Field.Root>
                   <Field.Root w="44">
-                    <Field.Label>Visibilité</Field.Label>
+                    <Field.Label>{t('manager.establishmentForm.contactVisibilityLabel')}</Field.Label>
                     <NativeSelect.Root><NativeSelect.Field value={c.visibility} onChange={(e) => setContacts(contacts.map((x, j) => (j === i ? { ...x, visibility: e.target.value } : x)))}>
                       {visibilities.map((v) => <option key={v} value={v}>{profileLabels.visibility[v]}</option>)}
                     </NativeSelect.Field></NativeSelect.Root>
@@ -167,19 +174,19 @@ function Form({ est, regions, onSaved }: { est: Establishment; regions: Region[]
                   <Checkbox.Root checked={c.is_verification_phone} disabled={c.type !== 'PHONE'} onCheckedChange={(d) => setContacts(contacts.map((x, j) => (j === i ? { ...x, is_verification_phone: d.checked === true, visibility: 'HIDDEN' } : x)))}>
                     <Checkbox.HiddenInput />
                     <Checkbox.Control />
-                    <Checkbox.Label>Numéro pour la plateforme</Checkbox.Label>
+                    <Checkbox.Label>{t('manager.establishmentForm.verificationPhoneLabel')}</Checkbox.Label>
                   </Checkbox.Root>
-                  <Button size="sm" variant="ghost" onClick={() => setContacts(contacts.filter((_, j) => j !== i))}>Retirer</Button>
+                  <Button size="sm" variant="ghost" onClick={() => setContacts(contacts.filter((_, j) => j !== i))}>{t('manager.establishmentForm.removeContact')}</Button>
                 </HStack>
               ))}
               <HStack>
-                <Button size="sm" variant="outline" onClick={() => setContacts([...contacts, { type: 'PHONE', value: '', visibility: 'PUBLIC', is_verification_phone: false }])}>Ajouter une coordonnée</Button>
+                <Button size="sm" variant="outline" onClick={() => setContacts([...contacts, { type: 'PHONE', value: '', visibility: 'PUBLIC', is_verification_phone: false }])}>{t('manager.establishmentForm.addContact')}</Button>
               </HStack>
             </Stack>
-          </Section>
+          </Section>}
 
           <HStack gap="3" wrap="wrap">
-            <Button type="submit" colorPalette="brand" disabled={!isDirty && contacts.length === est.contacts.length}>Enregistrer</Button>
+            <Button type="submit" colorPalette="brand" disabled={!isDirty && contacts.length === est.contacts.length}>{t('manager.establishmentForm.save')}</Button>
           </HStack>
           {message && <Text color="success" role="status">{message}</Text>}
           {serverError && <Text color="danger" role="alert">{serverError}</Text>}
@@ -189,10 +196,10 @@ function Form({ est, regions, onSaved }: { est: Establishment; regions: Region[]
   );
 }
 
-export default function EstablishmentForm() {
+export default function EstablishmentForm({ independent = false }: { independent?: boolean }) {
   return (
     <Providers>
-      <Inner />
+      <Inner independent={independent} />
     </Providers>
   );
 }

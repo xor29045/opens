@@ -3,12 +3,14 @@ import { Button, Box, Grid, HStack, Image, Stack, Text, Badge } from '@chakra-ui
 import { Section } from '../../components/ui';
 import { api } from '../../lib/api/client';
 import { describeError } from '../../lib/api/problem';
+import { useT } from '../../i18n/useT';
 import type { Photo } from './profileApi';
 
 const MAX_BYTES = 10 * 1024 * 1024;
 
 /** Upload, primary photo, ordering and deletion (RM-26). The server re-encodes every image. */
 export default function PhotoManager({ base, photos, onChange }: { base: string; photos: Photo[]; onChange: () => void }) {
+  const t = useT();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const ordered = [...photos].sort((a, b) => a.position - b.position);
@@ -29,7 +31,7 @@ export default function PhotoManager({ base, photos, onChange }: { base: string;
   const upload = (file: File | undefined) => {
     if (!file) return;
     if (file.size > MAX_BYTES) {
-      setError('Fichier trop volumineux (10 Mo maximum).');
+      setError(t('photoManager.tooLarge'));
       return;
     }
     const form = new FormData();
@@ -46,20 +48,20 @@ export default function PhotoManager({ base, photos, onChange }: { base: string;
   };
 
   return (
-    <Section title={`Photos (${photos.length}/12)`}>
+    <Section title={t('photoManager.sectionTitle', { count: photos.length })}>
       <Stack gap="4">
         <Text fontSize="sm" color="fg.muted">
-          1 photo principale obligatoire pour publier. JPEG, PNG ou WebP, 10 Mo maximum. Les métadonnées (dont la géolocalisation) sont supprimées.
+          {t('photoManager.intro')}
         </Text>
         <Box>
           <label>
-            <span style={{ display: 'inline-block', marginBottom: 8 }}>Ajouter une photo</span>
+            <span style={{ display: 'inline-block', marginBottom: 8 }}>{t('photoManager.addPhoto')}</span>
             <input
               type="file"
               accept="image/jpeg,image/png,image/webp"
               disabled={busy || photos.length >= 12}
               onChange={(e) => upload(e.target.files?.[0])}
-              aria-label="Ajouter une photo"
+              aria-label={t('photoManager.addPhoto')}
             />
           </label>
         </Box>
@@ -68,19 +70,19 @@ export default function PhotoManager({ base, photos, onChange }: { base: string;
             {ordered.map((p, i) => (
               <Stack key={p.id} borderWidth="1px" borderColor="border" borderRadius="md" p="2" gap="2">
                 <Box aspectRatio={3 / 4} bg="bg.subtle" borderRadius="sm" overflow="hidden">
-                  <Image src={p.url} alt={`Photo ${i + 1}`} width="100%" height="100%" objectFit="cover" />
+                  <Image src={p.url} alt={t('photoManager.photoAlt', { index: i + 1 })} width="100%" height="100%" objectFit="cover" />
                 </Box>
                 <HStack justify="space-between">
-                  {p.is_primary ? <Badge colorPalette="brand">Principale</Badge> : (
+                  {p.is_primary ? <Badge colorPalette="brand">{t('photoManager.primaryBadge')}</Badge> : (
                     <Button size="xs" variant="outline" disabled={busy} onClick={() => act(() => api(`${base}/photos/${p.id}`, { method: 'PATCH', body: { is_primary: true } }))}>
-                      Définir principale
+                      {t('photoManager.setPrimaryButton')}
                     </Button>
                   )}
                 </HStack>
                 <HStack justify="space-between">
-                  <Button size="xs" variant="ghost" aria-label={`Monter la photo ${i + 1}`} disabled={busy || i === 0} onClick={() => move(i, -1)}>↑</Button>
-                  <Button size="xs" variant="ghost" aria-label={`Descendre la photo ${i + 1}`} disabled={busy || i === ordered.length - 1} onClick={() => move(i, 1)}>↓</Button>
-                  <Button size="xs" variant="ghost" colorPalette="red" aria-label={`Supprimer la photo ${i + 1}`} disabled={busy} onClick={() => act(() => api(`${base}/photos/${p.id}`, { method: 'DELETE' }))}>Supprimer</Button>
+                  <Button size="xs" variant="ghost" aria-label={t('photoManager.moveUpAriaLabel', { index: i + 1 })} disabled={busy || i === 0} onClick={() => move(i, -1)}>↑</Button>
+                  <Button size="xs" variant="ghost" aria-label={t('photoManager.moveDownAriaLabel', { index: i + 1 })} disabled={busy || i === ordered.length - 1} onClick={() => move(i, 1)}>↓</Button>
+                  <Button size="xs" variant="ghost" colorPalette="red" aria-label={t('photoManager.deleteAriaLabel', { index: i + 1 })} disabled={busy} onClick={() => act(() => api(`${base}/photos/${p.id}`, { method: 'DELETE' }))}>{t('photoManager.deleteButton')}</Button>
                 </HStack>
               </Stack>
             ))}

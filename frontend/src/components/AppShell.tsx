@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import { Box, Button, Container, Flex, HStack, Link as CLink, Stack, Text } from '@chakra-ui/react';
+import type { MouseEvent, ReactNode } from 'react';
+import { Box, Container, Flex, HStack, Link as CLink, Stack, Text } from '@chakra-ui/react';
 import { useStore } from '@nanostores/react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { config } from '@fortawesome/fontawesome-svg-core';
@@ -16,10 +16,14 @@ import {
   faCircleCheck,
   faEye,
   faIdCard,
+  faRightFromBracket,
   type IconDefinition,
 } from '@fortawesome/free-solid-svg-icons';
 import { sessionAtom, sessionStore, type Role } from '../lib/auth/session';
 import { api } from '../lib/api/client';
+import LanguageSwitcher from './LanguageSwitcher';
+import { getLocale } from '../i18n/translate';
+import { useT } from '../i18n/useT';
 
 // Le CSS est importé ci-dessus : on évite l'injection automatique (icônes géantes au premier rendu SSR).
 config.autoAddCss = false;
@@ -28,37 +32,58 @@ export interface NavItem {
   href: string;
   label: string;
   icon: IconDefinition;
+  logout?: boolean;
 }
 
-const navByRole: Record<Role, NavItem[]> = {
-  MANAGER: [
-    { href: '/gerant/dashboard', label: 'Vue d’ensemble', icon: faGauge },
-    { href: '/gerant/dashboard/etablissement', label: 'Établissement', icon: faBuilding },
-    { href: '/gerant/dashboard/profils', label: 'Professionnel·les', icon: faUsers },
-    { href: '/gerant/dashboard/abonnement', label: 'Abonnement', icon: faCreditCard },
-    { href: '/gerant/dashboard/factures', label: 'Factures', icon: faFileInvoice },
-    { href: '/gerant/dashboard/statistiques', label: 'Statistiques', icon: faChartLine },
-    { href: '/gerant/dashboard/compte', label: 'Sécurité', icon: faShieldHalved },
-  ],
-  PROFESSIONAL: [
-    { href: '/pro/dashboard', label: 'Mon profil', icon: faUser },
-    { href: '/pro/dashboard/statut', label: 'Statut de publication', icon: faCircleCheck },
-    { href: '/pro/dashboard/apercu', label: 'Aperçu', icon: faEye },
-    { href: '/pro/dashboard/compte', label: 'Sécurité', icon: faShieldHalved },
-  ],
-  ADMIN: [
-    { href: '/admin', label: 'Tableau de bord', icon: faGauge },
-    { href: '/admin/etablissements', label: 'Établissements', icon: faBuilding },
-    { href: '/admin/profils', label: 'Profils', icon: faIdCard },
-    { href: '/admin/utilisateurs', label: 'Utilisateurs', icon: faUsers },
-    { href: '/admin/abonnements', label: 'Abonnements', icon: faCreditCard },
-  ],
-};
+function buildNav(t: ReturnType<typeof useT>): { navByRole: Record<Role, NavItem[]>; independentNav: NavItem[] } {
+  const logoutItem: NavItem = { href: '/', label: t('appshell.logoutLabel'), icon: faRightFromBracket, logout: true };
+  const navByRole: Record<Role, NavItem[]> = {
+    MANAGER: [
+      { href: '/gerant/dashboard', label: t('appshell.manager.overview'), icon: faGauge },
+      { href: '/gerant/dashboard/etablissement', label: t('appshell.manager.establishment'), icon: faBuilding },
+      { href: '/gerant/dashboard/profils', label: t('appshell.manager.profiles'), icon: faUsers },
+      { href: '/gerant/dashboard/abonnement', label: t('appshell.manager.subscription'), icon: faCreditCard },
+      { href: '/gerant/dashboard/factures', label: t('appshell.manager.invoices'), icon: faFileInvoice },
+      { href: '/gerant/dashboard/statistiques', label: t('appshell.manager.stats'), icon: faChartLine },
+      { href: '/gerant/dashboard/compte', label: t('appshell.manager.security'), icon: faShieldHalved },
+      logoutItem,
+    ],
+    PROFESSIONAL: [
+      { href: '/pro/dashboard', label: t('appshell.professional.profile'), icon: faUser },
+      { href: '/pro/dashboard/statut', label: t('appshell.professional.status'), icon: faCircleCheck },
+      { href: '/pro/dashboard/apercu', label: t('appshell.professional.preview'), icon: faEye },
+      { href: '/pro/dashboard/compte', label: t('appshell.professional.security'), icon: faShieldHalved },
+      logoutItem,
+    ],
+    ADMIN: [
+      { href: '/admin', label: t('appshell.admin.dashboard'), icon: faGauge },
+      { href: '/admin/etablissements', label: t('appshell.admin.establishments'), icon: faBuilding },
+      { href: '/admin/profils', label: t('appshell.admin.profiles'), icon: faIdCard },
+      { href: '/admin/utilisateurs', label: t('appshell.admin.users'), icon: faUsers },
+      { href: '/admin/abonnements', label: t('appshell.admin.subscriptions'), icon: faCreditCard },
+      logoutItem,
+    ],
+  };
+
+  // Same space as a professional, plus what a manager would handle for her (ADR-028).
+  const independentNav: NavItem[] = [
+    { href: '/independant/dashboard', label: t('appshell.independent.profile'), icon: faUser },
+    { href: '/independant/dashboard/informations', label: t('appshell.independent.informations'), icon: faIdCard },
+    { href: '/independant/dashboard/statut', label: t('appshell.independent.status'), icon: faCircleCheck },
+    { href: '/independant/dashboard/apercu', label: t('appshell.independent.preview'), icon: faEye },
+    { href: '/independant/dashboard/abonnement', label: t('appshell.independent.subscription'), icon: faCreditCard },
+    { href: '/independant/dashboard/compte', label: t('appshell.independent.security'), icon: faShieldHalved },
+    logoutItem,
+  ];
+  return { navByRole, independentNav };
+}
 
 export default function AppShell({ role, title, children }: { role: Role; title: string; children: ReactNode }) {
   const session = useStore(sessionAtom);
+  const t = useT();
   const path = typeof window !== 'undefined' ? window.location.pathname : '';
-  const items = navByRole[role];
+  const { navByRole, independentNav } = buildNav(t);
+  const items = role === 'PROFESSIONAL' && session.user?.independent ? independentNav : navByRole[role];
 
   const logout = async () => {
     try {
@@ -68,6 +93,11 @@ export default function AppShell({ role, title, children }: { role: Role; title:
     }
     sessionStore.clear();
     window.location.replace('/');
+  };
+  const onItemClick = (item: NavItem) => (e: MouseEvent) => {
+    if (!item.logout) return;
+    e.preventDefault();
+    void logout();
   };
 
   return (
@@ -79,16 +109,13 @@ export default function AppShell({ role, title, children }: { role: Role; title:
               <CLink href="/" fontWeight="bold">Opensex</CLink>
               <Text color="fg.muted" fontSize="sm">/ {title}</Text>
             </HStack>
-            <HStack gap="3">
-              <Text fontSize="sm" color="fg.muted">{session.user?.username}</Text>
-              <Button size="sm" variant="outline" onClick={logout}>Se déconnecter</Button>
-            </HStack>
+            <LanguageSwitcher locale={getLocale()} />
           </HStack>
 
           {/* Desktop : menu texte dans le header */}
           <Stack
             as="nav"
-            aria-label="Navigation de l’espace"
+            aria-label={t('appshell.navAriaLabel')}
             direction="row"
             gap="4"
             pb="3"
@@ -99,6 +126,7 @@ export default function AppShell({ role, title, children }: { role: Role; title:
               <CLink
                 key={item.href}
                 href={item.href}
+                onClick={onItemClick(item)}
                 fontSize="sm"
                 fontWeight={path === item.href ? 'semibold' : 'normal'}
                 color={path === item.href ? 'accent.fg' : 'fg.muted'}
@@ -118,7 +146,7 @@ export default function AppShell({ role, title, children }: { role: Role; title:
       {/* Mobile + tablette : barre flottante d’icônes en bas */}
       <Box
         as="nav"
-        aria-label="Navigation de l’espace"
+        aria-label={t('appshell.navAriaLabel')}
         display={{ base: 'block', lg: 'none' }}
         position="fixed"
         zIndex="sticky"
@@ -141,11 +169,12 @@ export default function AppShell({ role, title, children }: { role: Role; title:
               <CLink
                 key={item.href}
                 href={item.href}
+                onClick={onItemClick(item)}
                 aria-label={item.label}
                 title={item.label}
                 aria-current={active ? 'page' : undefined}
                 flex="1"
-                minW="11"
+                minW="0"
                 h="11"
                 display="flex"
                 alignItems="center"

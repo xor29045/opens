@@ -1,22 +1,25 @@
 ---
 import Public from '../../layouts/Public.astro';
+import { translate } from '../../i18n/translate';
 // Legal texts are placeholders until their final wording is provided.
-const docs: Record<string, string> = {
-  mentions: 'Mentions légales',
-  cgu: 'Conditions générales d’utilisation',
-  cgv: 'Conditions générales de vente',
-  dpa: 'Contrat de sous-traitance (DPA)',
-  confidentialite: 'Politique de confidentialité',
+const docKeys: Record<string, string> = {
+  mentions: 'legal.docMentions',
+  cgu: 'legal.docCgu',
+  cgv: 'legal.docCgv',
+  dpa: 'legal.docDpa',
+  confidentialite: 'legal.docConfidentialite',
 };
-const title = docs[Astro.params.doc ?? ''];
-if (!title) return new Response(null, { status: 404 });
+const docKey = docKeys[Astro.params.doc ?? ''];
+if (!docKey) return new Response(null, { status: 404 });
+const locale = Astro.locals.locale ?? 'fr';
+const title = translate(locale, docKey);
 ---
 <Public title={title} description={title}>
   <article class="os-prose">
-    <span class="os-eyebrow">Informations légales</span>
+    <span class="os-eyebrow">{translate(locale, 'legal.eyebrow')}</span>
     <h1 class="os-title os-title--lg">{title}</h1>
     <p class="os-notice">
-      Ce document sera publié prochainement.
+      {translate(locale, 'legal.notice')}
     </p>
   </article>
 </Public>

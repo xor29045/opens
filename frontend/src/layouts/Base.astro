@@ -1,14 +1,17 @@
 ---
 import '../styles/global.css';
+import { defaultLocale } from '../i18n/locales';
+import { translate } from '../i18n/translate';
 interface Props {
   title: string;
   description?: string;
   /** Pages with personal or sensitive data are not indexed. */
   noindex?: boolean;
 }
+const locale = Astro.locals.locale ?? defaultLocale;
 const {
   title,
-  description = 'Les professionnel·les des maisons partenaires : coordonnées protégées, choix de visibilité.',
+  description = translate(locale, 'common.defaultDescription'),
   noindex = false,
 } = Astro.props;
 // The refresh cookie is HttpOnly: only the server can tell whether a session
@@ -16,7 +19,7 @@ const {
 const hasSession = Astro.cookies.has('__Host-rt') || Astro.cookies.has('rt');
 ---
 <!doctype html>
-<html lang="fr" class="dark" style="color-scheme: dark">
+<html lang={locale} class="dark" style="color-scheme: dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -32,7 +35,7 @@ const hasSession = Astro.cookies.has('__Host-rt') || Astro.cookies.has('rt');
     <title>{title} · Opensex</title>
   </head>
   <body>
-    <a class="skip-link" href="#contenu">Aller au contenu</a>
+    <a class="skip-link" href="#contenu">{translate(locale, 'common.skipToContent')}</a>
     <slot />
   </body>
 </html>

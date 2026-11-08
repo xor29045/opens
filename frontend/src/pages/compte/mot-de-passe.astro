@@ -1,7 +1,9 @@
 ---
 import Private from '../../layouts/Private.astro';
 import { ChangePassword } from '../../features/auth/PasswordForms.tsx';
+import { translate } from '../../i18n/translate';
+const locale = Astro.locals.locale ?? 'fr';
 ---
-<Private title="Mot de passe">
+<Private title={translate(locale, 'account.pageTitles.changePassword')}>
   <ChangePassword client:only="react" />
 </Private>

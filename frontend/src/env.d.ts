@@ -1,10 +1,8 @@
 /// <reference path="../.astro/types.d.ts" />
 
-interface ImportMetaEnv {
-  /** Public API base seen by the browser, e.g. https://example.be/api/v1 */
-  readonly PUBLIC_API_BASE_URL: string;
-}
-
-interface ImportMeta {
-  readonly env: ImportMetaEnv;
+declare namespace App {
+  interface Locals {
+    /** Set by the middleware from the URL prefix (`/en/...`); `fr` when unprefixed. */
+    locale: import('./i18n/locales').Locale;
+  }
 }

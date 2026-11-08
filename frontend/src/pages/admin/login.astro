@@ -1,8 +1,10 @@
 ---
 import Public from '../../layouts/Public.astro';
 import AuthForms from '../../features/auth/AuthForms.tsx';
+import { translate } from '../../i18n/translate';
 const next = Astro.url.searchParams.get('next');
+const locale = Astro.locals.locale ?? 'fr';
 ---
-<Public title="Administration" noindex={true}>
+<Public title={translate(locale, 'auth.titles.adminLogin')} noindex={true}>
   <AuthForms kind="admin" mode="login" next={next} client:only="react" />
 </Public>

@@ -1,7 +1,9 @@
 ---
+import { translate } from '../../i18n/translate';
 import Private from '../../layouts/Private.astro';
 import Space from '../../features/Space.tsx';
+const locale = Astro.locals.locale ?? 'fr';
 ---
-<Private title="Espace privé">
+<Private title={translate(locale, 'common.privateSpaceTitle')}>
   <Space page="admin.profiles" client:only="react" />
 </Private>

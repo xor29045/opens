@@ -10,6 +10,8 @@ export interface SessionUser {
   status: string;
   must_change_password: boolean;
   recovery_codes_confirmed: boolean;
+  /** Self-employed professional, with her own space (ADR-028). */
+  independent?: boolean;
 }
 
 export interface SessionState {
@@ -36,6 +38,13 @@ export const homeFor: Record<Role, string> = {
   MANAGER: '/gerant/dashboard',
   PROFESSIONAL: '/pro/dashboard',
 };
+
+export const independentHome = '/independant/dashboard';
+export const independentLogin = '/independant/login';
+
+export function homeOf(user: Pick<SessionUser, 'role' | 'independent'>): string {
+  return user.independent ? independentHome : homeFor[user.role];
+}
 
 /** The login page of a role's space. */
 export const loginFor: Record<Role, string> = {

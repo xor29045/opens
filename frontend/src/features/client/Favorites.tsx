@@ -8,12 +8,14 @@ import { api } from '../../lib/api/client';
 import { forget, likesAtom } from '../../lib/likes';
 import type { components } from '../../lib/api/schema';
 import { Roses } from '../../components/Rose';
+import { useT } from '../../i18n/useT';
 
 type Card = components['schemas']['DiscoverCard'];
 
 // Favorites of this browser (ADR-023): the ids come from localStorage, the
 // API describes those still published; the others show as unavailable.
 function FavoritesInner() {
+  const t = useT();
   const { liked } = useStore(likesAtom);
   const ids = liked.map((l) => l.id);
   const q = useQuery({
@@ -23,15 +25,17 @@ function FavoritesInner() {
   });
   if (liked.length === 0) {
     return (
-      <Section title="Mes favoris">
-        <EmptyState title="Aucun favori">Like des profils depuis <a href="/decouvrir">Découvrir</a> : ils s’affichent ici.</EmptyState>
+      <Section title={t('favorites.title')}>
+        <EmptyState title={t('favorites.emptyTitle')}>
+          {t('favorites.emptyBodyPrefix')} <a href="/decouvrir">{t('favorites.emptyBodyLink')}</a> {t('favorites.emptyBodySuffix')}
+        </EmptyState>
       </Section>
     );
   }
   const live = new Map((q.data?.items ?? []).map((c) => [c.id, c]));
   return (
-    <Section title={`Mes favoris (${liked.length})`}>
-      <Text fontSize="sm" color="fg.muted" mb="4">Tes favoris sont enregistrés dans ce navigateur uniquement, sans compte.</Text>
+    <Section title={t('favorites.titleWithCount', { count: liked.length })}>
+      <Text fontSize="sm" color="fg.muted" mb="4">{t('favorites.savedNotice')}</Text>
       <QueryBlock isPending={q.isPending} isError={q.isError} error={q.error} onRetry={() => q.refetch()}>
         <SimpleGrid columns={{ base: 1, md: 2, lg: 3 }} gap="4">
           {liked.map((l) => {
@@ -47,12 +51,12 @@ function FavoritesInner() {
                     {c ? <a href={`/profils/${c.slug}`}><strong>{c.display_name}</strong></a> : <Text fontWeight="semibold">{l.display_name}</Text>}
                     {c ? (
                       <Text fontSize="sm" color="fg.muted">
-                        {c.establishment_name}{c.city ? ` · ${c.city}` : ''}{c.price_from_cents != null && <> · dès <Roses cents={c.price_from_cents} /></>}
+                        {[c.establishment_name, c.city].filter(Boolean).join(' · ')}{c.price_from_cents != null && <>{c.establishment_name || c.city ? ' · ' : ''}{t('common.priceFromPrefix')} <Roses cents={c.price_from_cents} /></>}
                       </Text>
-                    ) : <Badge alignSelf="flex-start">Indisponible</Badge>}
+                    ) : <Badge alignSelf="flex-start">{t('favorites.unavailableBadge')}</Badge>}
                     {c?.headline && <Text fontSize="sm" lineClamp={2}>{c.headline}</Text>}
-                    <Button size="xs" variant="ghost" alignSelf="flex-start" mt="auto" onClick={() => forget(l.id)} aria-label={`Retirer ${l.display_name} des favoris`}>
-                      Retirer
+                    <Button size="xs" variant="ghost" alignSelf="flex-start" mt="auto" onClick={() => forget(l.id)} aria-label={t('favorites.removeAriaLabel', { name: l.display_name })}>
+                      {t('favorites.removeButton')}
                     </Button>
                   </Stack>
                 </HStack>

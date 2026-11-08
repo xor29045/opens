@@ -5,6 +5,7 @@ import { api } from '../../lib/api/client';
 import { eyeColors, genders, hairColors, skinTones } from '../../lib/attributes';
 import { RoseIcon } from '../../components/Rose';
 import type { components } from '../../lib/api/schema';
+import { useT } from '../../i18n/useT';
 
 export type Filters = components['schemas']['DiscoverFilters'];
 type Region = components['schemas']['Region'];
@@ -79,20 +80,21 @@ export function countFilters(f: Filters): number {
   return ranges + (['city', 'gender', 'hair_color', 'eye_color', 'skin_tone'] as const).filter((k) => k in c).length;
 }
 
-const lists: { key: ListKey; label: string; options: [string, string][] }[] = [
-  { key: 'gender', label: 'Sexe', options: genders },
-  { key: 'hair_color', label: 'Cheveux', options: hairColors },
-  { key: 'eye_color', label: 'Yeux', options: eyeColors },
-  { key: 'skin_tone', label: 'Peau', options: skinTones },
+const lists: { key: ListKey; labelKey: string; options: [string, string][] }[] = [
+  { key: 'gender', labelKey: 'filters.genderLabel', options: genders },
+  { key: 'hair_color', labelKey: 'filters.hairLabel', options: hairColors },
+  { key: 'eye_color', labelKey: 'filters.eyeLabel', options: eyeColors },
+  { key: 'skin_tone', labelKey: 'filters.skinLabel', options: skinTones },
 ];
 
-const ranges: { key: RangeKey; label: string; unit: string; min: number; max: number }[] = [
-  { key: 'age', label: 'Âge', unit: 'ans', min: 18, max: 99 },
-  { key: 'height', label: 'Taille', unit: 'cm', min: 120, max: 230 },
-  { key: 'price', label: 'Prix', unit: 'roses', min: 0, max: 100000 },
+const ranges: { key: RangeKey; labelKey: string; unitKey: string; min: number; max: number }[] = [
+  { key: 'age', labelKey: 'filters.ageLabel', unitKey: 'filters.ansUnit', min: 18, max: 99 },
+  { key: 'height', labelKey: 'filters.heightLabel', unitKey: 'filters.cmUnit', min: 120, max: 230 },
+  { key: 'price', labelKey: 'filters.priceLabel', unitKey: 'filters.rosesUnit', min: 0, max: 100000 },
 ];
 
 export default function DeckFilters({ value, onApply }: { value: Filters; onApply: (f: Filters) => void }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<Filters>(value);
   const regions = useQuery({
@@ -127,25 +129,25 @@ export default function DeckFilters({ value, onApply }: { value: Filters; onAppl
       <HStack justify="center" gap="2">
         <Button size="sm" variant={active ? 'solid' : 'outline'} colorPalette="brand" onClick={() => { setDraft(value); setOpen(!open); }}
           aria-expanded={open} aria-controls="deck-filters">
-          {open ? 'Fermer les filtres' : active ? `Filtres (${active})` : 'Filtres'}
+          {open ? t('filters.closeFilters') : active ? t('filters.filtersWithCount', { count: active }) : t('filters.filtersButton')}
         </Button>
-        {active > 0 && !open && <Button size="sm" variant="ghost" onClick={reset}>Effacer</Button>}
+        {active > 0 && !open && <Button size="sm" variant="ghost" onClick={reset}>{t('filters.clearButton')}</Button>}
       </HStack>
       {open && (
         <Box as="form" id="deck-filters" onSubmit={apply} mt="3" p="4" borderWidth="1px" borderColor="border" borderRadius="xl" bg="bg.subtle">
           <Stack gap="4">
             <Field.Root>
-              <Field.Label>Département</Field.Label>
+              <Field.Label>{t('filters.department')}</Field.Label>
               <NativeSelect.Root size="sm" disabled={regions.isPending}>
                 <NativeSelect.Field value={draft.city ?? ''} onChange={(e) => setDraft({ ...draft, city: e.target.value || undefined })}>
-                  <option value="">Tous les départements</option>
+                  <option value="">{t('filters.allDepartments')}</option>
                   {cities.map((c) => <option key={c.id} value={c.slug}>{c.name}</option>)}
                 </NativeSelect.Field>
               </NativeSelect.Root>
             </Field.Root>
             {lists.map((l) => (
-              <Box key={l.key} role="group" aria-label={l.label}>
-                <Text fontSize="sm" fontWeight="medium" mb="1.5">{l.label}</Text>
+              <Box key={l.key} role="group" aria-label={t(l.labelKey)}>
+                <Text fontSize="sm" fontWeight="medium" mb="1.5">{t(l.labelKey)}</Text>
                 <Wrap gap="1.5">
                   {l.options.map(([v, label]) => {
                     const on = (draft[l.key] ?? []).includes(v);
@@ -161,23 +163,23 @@ export default function DeckFilters({ value, onApply }: { value: Filters; onAppl
             ))}
             <Grid templateColumns={{ base: '1fr', sm: 'repeat(3, 1fr)' }} gap="3">
               {ranges.map((r) => (
-                <Box key={r.key} role="group" aria-label={`${r.label} (${r.unit})`}>
+                <Box key={r.key} role="group" aria-label={`${t(r.labelKey)} (${t(r.unitKey)})`}>
                   <Text fontSize="sm" fontWeight="medium" mb="1.5">
-                    {r.label} ({r.unit}{r.key === 'price' && <> <RoseIcon /></>})
+                    {t(r.labelKey)} ({t(r.unitKey)}{r.key === 'price' && <> <RoseIcon /></>})
                   </Text>
                   <HStack gap="1.5">
-                    <Input size="sm" type="number" inputMode="numeric" placeholder="min" min={r.min} max={r.max} aria-label={`${r.label} minimum`}
+                    <Input size="sm" type="number" inputMode="numeric" placeholder={t('filters.min')} min={r.min} max={r.max} aria-label={t('filters.minAriaLabel', { label: t(r.labelKey) })}
                       value={draft[`${r.key}_min`] ?? ''} onChange={(e) => setNum(`${r.key}_min`, e.target.value)} />
                     <Text color="fg.muted">–</Text>
-                    <Input size="sm" type="number" inputMode="numeric" placeholder="max" min={r.min} max={r.max} aria-label={`${r.label} maximum`}
+                    <Input size="sm" type="number" inputMode="numeric" placeholder={t('filters.max')} min={r.min} max={r.max} aria-label={t('filters.maxAriaLabel', { label: t(r.labelKey) })}
                       value={draft[`${r.key}_max`] ?? ''} onChange={(e) => setNum(`${r.key}_max`, e.target.value)} />
                   </HStack>
                 </Box>
               ))}
             </Grid>
             <HStack justify="flex-end" gap="2">
-              <Button size="sm" variant="ghost" onClick={reset}>Réinitialiser</Button>
-              <Button size="sm" type="submit" colorPalette="brand">Appliquer</Button>
+              <Button size="sm" variant="ghost" onClick={reset}>{t('filters.resetButton')}</Button>
+              <Button size="sm" type="submit" colorPalette="brand">{t('filters.applyButton')}</Button>
             </HStack>
           </Stack>
         </Box>

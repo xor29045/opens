@@ -10,19 +10,21 @@ import { api } from '../../lib/api/client';
 import { bodyTypes, eyeColors, genders, hairColors, labelOf, skinTones } from '../../lib/attributes';
 import { contactHref, contactLabels, type PublicProfile } from './types';
 import { Roses } from '../../components/Rose';
+import { useT } from '../../i18n/useT';
 
 function Details({ p }: { p: PublicProfile }) {
+  const t = useT();
   const attrs = p.extra_attributes as Record<string, string>;
   const rows: [string, string | null | undefined][] = [
-    ['Âge', p.age ? `${p.age} ans` : null],
-    ['Genre', labelOf(genders, attrs.gender)],
-    ['Taille', p.height_cm ? `${p.height_cm} cm` : null],
-    ['Poids', p.weight_kg ? `${p.weight_kg} kg` : null],
-    ['Cheveux', labelOf(hairColors, p.hair_color)],
-    ['Yeux', labelOf(eyeColors, p.eye_color)],
-    ['Peau', labelOf(skinTones, attrs.skin_tone)],
-    ['Morphologie', labelOf(bodyTypes, p.body_type)],
-    ['Langues', p.languages.length ? p.languages.join(', ') : null],
+    [t('profile.ageLabel'), p.age ? t('profile.ageValue', { age: p.age }) : null],
+    [t('profile.genderLabel'), labelOf(genders, attrs.gender)],
+    [t('profile.heightLabel'), p.height_cm ? t('profile.heightValue', { height: p.height_cm }) : null],
+    [t('profile.weightLabel'), p.weight_kg ? t('profile.weightValue', { weight: p.weight_kg }) : null],
+    [t('profile.hairLabel'), labelOf(hairColors, p.hair_color)],
+    [t('profile.eyesLabel'), labelOf(eyeColors, p.eye_color)],
+    [t('profile.skinLabel'), labelOf(skinTones, attrs.skin_tone)],
+    [t('profile.bodyTypeLabel'), labelOf(bodyTypes, p.body_type)],
+    [t('profile.languagesLabel'), p.languages.length ? p.languages.join(', ') : null],
   ];
   return (
     <Table.Root size="sm" variant="outline">
@@ -42,6 +44,7 @@ function Details({ p }: { p: PublicProfile }) {
 
 // Likes are kept in this browser (ADR-023), shared with the "Découvrir" deck.
 function FavoriteButton({ p }: { p: PublicProfile }) {
+  const t = useT();
   const { liked } = useStore(likesAtom);
   const added = liked.some((l) => l.id === p.id);
   const toggle = () => {
@@ -51,16 +54,17 @@ function FavoriteButton({ p }: { p: PublicProfile }) {
   };
   return (
     <Button variant={added ? 'solid' : 'outline'} colorPalette="brand" size="sm" alignSelf="flex-start" onClick={toggle}
-      aria-pressed={added} aria-label={`${added ? 'Retirer' : 'Ajouter'} ${p.display_name} ${added ? 'des' : 'aux'} favoris`}>
-      {added ? 'Dans mes favoris' : 'Ajouter aux favoris'}
+      aria-pressed={added} aria-label={t(added ? 'profile.removeFavoriteAriaLabel' : 'profile.addFavoriteAriaLabel', { name: p.display_name })}>
+      {added ? t('profile.inFavorites') : t('profile.addToFavorites')}
     </Button>
   );
 }
 
 function Contacts({ p }: { p: PublicProfile }) {
+  const t = useT();
   return (
     <Stack gap="2">
-      {p.contacts.length === 0 && <Text color="fg.muted">Aucune coordonnée publique.</Text>}
+      {p.contacts.length === 0 && <Text color="fg.muted">{t('profile.noPublicContact')}</Text>}
       {p.contacts.map((c) => {
         const href = contactHref(c.type, c.value);
         return (
@@ -79,6 +83,7 @@ function Contacts({ p }: { p: PublicProfile }) {
 }
 
 export function ProfileInner({ profile: p }: { profile: PublicProfile }) {
+  const t = useT();
   const [active, setActive] = useState(0);
   const photos = p.photos;
   const current = photos[active];
@@ -88,19 +93,19 @@ export function ProfileInner({ profile: p }: { profile: PublicProfile }) {
         <Box>
           <Box borderRadius="lg" overflow="hidden" bg="bg.subtle" aspectRatio={3 / 4} maxH="75vh" mx="auto">
             {current ? (
-              <Image src={current.url} alt={`${p.display_name} — photo ${active + 1} sur ${photos.length}`} width="100%" height="100%" objectFit="cover" />
+              <Image src={current.url} alt={t('profile.photoAlt', { name: p.display_name, index: active + 1, total: photos.length })} width="100%" height="100%" objectFit="cover" />
             ) : (
-              <Text p="8" color="fg.muted">Aucune photo</Text>
+              <Text p="8" color="fg.muted">{t('profile.noPhoto')}</Text>
             )}
           </Box>
           {photos.length > 1 && (
-            <HStack mt="3" gap="2" wrap="wrap" role="group" aria-label="Galerie">
+            <HStack mt="3" gap="2" wrap="wrap" role="group" aria-label={t('profile.galleryAriaLabel')}>
               {photos.map((ph, i) => (
                 <Box
                   as="button"
                   key={ph.id}
                   onClick={() => setActive(i)}
-                  aria-label={`Afficher la photo ${i + 1}`}
+                  aria-label={t('profile.showPhotoAriaLabel', { index: i + 1 })}
                   aria-pressed={i === active}
                   w="16"
                   h="20"
@@ -124,12 +129,16 @@ export function ProfileInner({ profile: p }: { profile: PublicProfile }) {
         <Stack gap="4">
           <Heading size="4xl" fontWeight="500">{p.display_name}</Heading>
           {p.headline && <Text fontSize="lg">{p.headline}</Text>}
-          <HStack wrap="wrap" gap="2">
-            {p.categories.map((c) => <Badge key={c.slug} variant="subtle">{c.name}</Badge>)}
-          </HStack>
           <FavoriteButton p={p} />
-          <Section title="Tarifs">
-            {p.rates.length === 0 ? <Text color="fg.muted">Non renseignés.</Text> : (
+          {p.categories.length > 0 && (
+            <Section title={t('profile.sectionServices')}>
+              <HStack wrap="wrap" gap="2">
+                {p.categories.map((c) => <Badge key={c.slug} variant="subtle">{c.name}</Badge>)}
+              </HStack>
+            </Section>
+          )}
+          <Section title={t('profile.sectionRates')}>
+            {p.rates.length === 0 ? <Text color="fg.muted">{t('profile.ratesNotProvided')}</Text> : (
               <List.Root gap="2" listStyle="none">
                 {p.rates.map((r) => (
                   <List.Item key={`${r.label}-${r.amount_cents}`} display="flex" justifyContent="space-between">
@@ -140,19 +149,25 @@ export function ProfileInner({ profile: p }: { profile: PublicProfile }) {
               </List.Root>
             )}
           </Section>
-          <Section title="Coordonnées"><Contacts p={p} /></Section>
-          <Section title="Établissement">
-            <Stack gap="1">
-              <Link href={`/etablissements/${p.establishment.slug}`} fontWeight="semibold">{p.establishment.display_name}</Link>
-              {p.establishment.city && <Text fontSize="sm" color="fg.muted">{p.establishment.city.name}</Text>}
-            </Stack>
-          </Section>
+          <Section title={t('profile.sectionContacts')}><Contacts p={p} /></Section>
+          {p.establishment.independent ? (
+            p.establishment.city && (
+              <Section title={t('profile.sectionLocation')}><Text>{p.establishment.city.name}</Text></Section>
+            )
+          ) : (
+            <Section title={t('profile.sectionEstablishment')}>
+              <Stack gap="1">
+                <Link href={`/etablissements/${p.establishment.slug}`} fontWeight="semibold">{p.establishment.display_name}</Link>
+                {p.establishment.city && <Text fontSize="sm" color="fg.muted">{p.establishment.city.name}</Text>}
+              </Stack>
+            </Section>
+          )}
         </Stack>
       </Grid>
       {p.description && (
-        <Section title="Présentation"><Text whiteSpace="pre-line">{p.description}</Text></Section>
+        <Section title={t('profile.sectionPresentation')}><Text whiteSpace="pre-line">{p.description}</Text></Section>
       )}
-      <Section title="Détails"><Details p={p} /></Section>
+      <Section title={t('profile.sectionDetails')}><Details p={p} /></Section>
     </Stack>
   );
 }

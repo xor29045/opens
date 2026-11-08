@@ -75,10 +75,6 @@ type Config struct {
 	S3PublicEndpoint    string
 	PhotosPublicBaseURL string
 
-	PlatformLegalName     string
-	PlatformCompanyNumber string
-	PlatformAddress       string
-
 	AdminBootstrapUsername  string
 	AdminBootstrapPassword  string // resolved from file or (dev) env
 	AdminBootstrapUsersFile string

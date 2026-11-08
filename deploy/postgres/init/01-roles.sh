@@ -5,12 +5,12 @@
 #   app_ro       : read-only (reporting, support)
 set -eu
 psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname postgres <<SQL
-CREATE ROLE app_migrator LOGIN PASSWORD '${APP_MIGRATOR_PASSWORD}';
-CREATE ROLE app_rw LOGIN PASSWORD '${APP_RW_PASSWORD}';
-CREATE ROLE app_ro LOGIN PASSWORD '${APP_RO_PASSWORD}';
-CREATE DATABASE ${APP_DB_NAME} OWNER app_migrator;
+CREATE ROLE app_migrator LOGIN PASSWORD 'dev-migrator-pw';
+CREATE ROLE app_rw LOGIN PASSWORD 'dev-rw-pw';
+CREATE ROLE app_ro LOGIN PASSWORD 'dev-ro-pw';
+CREATE DATABASE opensex OWNER app_migrator;
 SQL
-psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "${APP_DB_NAME}" <<SQL
+psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname opensex <<SQL
 ALTER SCHEMA public OWNER TO app_migrator;
 CREATE EXTENSION IF NOT EXISTS citext;
 CREATE EXTENSION IF NOT EXISTS pg_trgm;

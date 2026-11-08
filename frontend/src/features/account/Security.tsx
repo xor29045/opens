@@ -7,11 +7,13 @@ import { QueryBlock } from '../dashboard/shared';
 import { api } from '../../lib/api/client';
 import { describeError } from '../../lib/api/problem';
 import type { components } from '../../lib/api/schema';
+import { useT } from '../../i18n/useT';
 
 type RecoveryStatus = components['schemas']['RecoveryStatus'];
 
 /** Recovery codes, shared by the manager and professional spaces. */
 function SecurityInner() {
+  const t = useT();
   const qc = useQueryClient();
   const codes = useQuery({ queryKey: ['auth', 'codes'], queryFn: ({ signal }) => api<RecoveryStatus>('/auth/recovery-codes/status', { signal }) });
   const [password, setPassword] = useState('');
@@ -33,22 +35,25 @@ function SecurityInner() {
 
   return (
     <Stack gap="6">
-      <Section title="Codes de récupération">
+      <Section title={t('account.security.sectionTitle')}>
           <QueryBlock isPending={codes.isPending} isError={codes.isError} error={codes.error} onRetry={() => codes.refetch()}>
             <Stack gap="3">
-              <Text color={codes.data?.low ? 'danger' : undefined}>Codes restants : {codes.data?.remaining}{codes.data?.low ? ' — pense à en générer de nouveaux.' : ''}</Text>
+              <Text color={codes.data?.low ? 'danger' : undefined}>
+                {t('account.security.remainingPrefix', { remaining: codes.data?.remaining ?? 0 })}
+                {codes.data?.low ? t('account.security.lowSuffix') : ''}
+              </Text>
               {newCodes ? (
                 <Stack gap="2">
-                  <Text fontWeight="semibold">Nouveaux codes (affichés une seule fois, les anciens ne fonctionnent plus) :</Text>
+                  <Text fontWeight="semibold">{t('account.security.newCodesIntro')}</Text>
                   <SimpleGrid columns={2} gap="2">{newCodes.map((c) => <Code key={c} p="2" userSelect="all">{c}</Code>)}</SimpleGrid>
                 </Stack>
               ) : (
                 <HStack align="flex-end" wrap="wrap">
                   <Field.Root w={{ base: 'full', md: '72' }}>
-                    <Field.Label>Mot de passe</Field.Label>
+                    <Field.Label>{t('account.security.passwordLabel')}</Field.Label>
                     <Input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
                   </Field.Root>
-                  <Button disabled={!password} onClick={regenerate}>Générer de nouveaux codes</Button>
+                  <Button disabled={!password} onClick={regenerate}>{t('account.security.regenerateButton')}</Button>
                 </HStack>
               )}
             </Stack>

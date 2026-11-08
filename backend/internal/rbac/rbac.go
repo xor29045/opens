@@ -18,6 +18,7 @@ type Actor struct {
 	SessionID       uuid.UUID
 	EstablishmentID uuid.UUID // MANAGER: managed establishment; PROFESSIONAL: employer
 	ProfileID       uuid.UUID // PROFESSIONAL: own profile
+	Independent     bool      // PROFESSIONAL: true when self-employed (manager of her own establishment)
 }
 
 func (a *Actor) Is(role string) bool { return a != nil && a.Role == role }

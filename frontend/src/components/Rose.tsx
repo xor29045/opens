@@ -1,6 +1,7 @@
 // "Rose" currency of the profiles' prices: 1 rose = 1 euro (display only, the
 // API still works in euro cents). Font Awesome has no rose in its free set,
 // so the icon is drawn here in the same style (filled, currentColor, 1em).
+import { getLocale, translate } from '../i18n/translate';
 
 export function RoseIcon({ title }: { title?: string }) {
   return (
@@ -14,20 +15,21 @@ export function RoseIcon({ title }: { title?: string }) {
   );
 }
 
-const number = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 });
-
 /** Amount in roses from euro cents (1 rose = 1 €). */
-export function rosesText(cents: number): string {
+export function rosesText(cents: number, locale = getLocale()): string {
   const n = cents / 100;
-  return `${number.format(n)} rose${n >= 2 ? 's' : ''}`;
+  const amount = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(n);
+  return translate(locale, n >= 2 ? 'common.rosesPlural' : 'common.rosesSingular', { amount });
 }
 
 /** "150 🌹" with an accessible label "150 roses". */
 export function Roses({ cents }: { cents: number | null | undefined }) {
   if (cents == null) return <>—</>;
+  const locale = getLocale();
+  const amount = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(cents / 100);
   return (
-    <span className="os-roses" aria-label={rosesText(cents)}>
-      <span aria-hidden="true">{number.format(cents / 100)}</span>
+    <span className="os-roses" aria-label={rosesText(cents, locale)}>
+      <span aria-hidden="true">{amount}</span>
       <RoseIcon />
     </span>
   );

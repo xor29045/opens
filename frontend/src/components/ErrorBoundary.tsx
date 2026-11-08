@@ -1,5 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { ErrorState } from './ui';
+import { getLocale, translate } from '../i18n/translate';
 
 interface Props {
   children: ReactNode;
@@ -23,7 +24,8 @@ export default class ErrorBoundary extends Component<Props, State> {
 
   render() {
     if (this.state.error) {
-      return <ErrorState message={`Erreur d’affichage : ${this.state.error.message}`} onRetry={() => window.location.reload()} />;
+      const prefix = translate(getLocale(), 'errors.renderErrorPrefix');
+      return <ErrorState message={`${prefix}${this.state.error.message}`} onRetry={() => window.location.reload()} />;
     }
     return this.props.children;
   }

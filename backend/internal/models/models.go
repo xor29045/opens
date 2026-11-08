@@ -234,6 +234,7 @@ type SubscriptionPlan struct {
 	TrialDays         int
 	GraceDays         int
 	MaxActiveProfiles *int
+	ForIndependent    bool
 	IsActive          bool
 	CreatedAt         time.Time
 	UpdatedAt         time.Time

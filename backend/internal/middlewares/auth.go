@@ -88,6 +88,22 @@ func RequireRole(roles ...string) gin.HandlerFunc {
 	}
 }
 
+// RequireIndependent blocks PROFESSIONAL actors who are not self-employed
+// (the manager of their own establishment, see ProfileService.RegisterIndependent).
+// Used after RequireRole(models.RoleProfessional) on route groups that give a
+// solo professional the establishment-identity/billing access a house's
+// manager would otherwise handle — an employed professional must not reach them.
+func RequireIndependent() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		a := rbac.ActorFrom(c.Request.Context())
+		if a == nil || !a.Independent {
+			Abort(c, apperr.Forbidden("forbidden", "insufficient role"))
+			return
+		}
+		c.Next()
+	}
+}
+
 // RequirePasswordChanged blocks accounts that must change their password
 // (RM-02c) except on the routes that allow the change.
 func RequirePasswordChanged() gin.HandlerFunc {

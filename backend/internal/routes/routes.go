@@ -142,6 +142,7 @@ func New(d Deps) (*gin.Engine, []RouteSpec) {
 	loginRL := rl.ByIP("login", false, ratelimit.PerMinute(20))
 	adminLoginRL := rl.ByIP("login_admin", true, ratelimit.PerMinute(3), ratelimit.PerHour(10))
 	r.handle(a, RouteSpec{Method: http.MethodPost, Path: "/register/manager", Access: pub}, registerRL, h.RegisterManager)
+	r.handle(a, RouteSpec{Method: http.MethodPost, Path: "/register/independent", Access: pub}, registerRL, h.RegisterIndependent)
 	r.handle(a, RouteSpec{Method: http.MethodPost, Path: "/login", Access: pub}, loginRL, h.Login)
 	r.handle(a, RouteSpec{Method: http.MethodPost, Path: "/admin/login", Access: pub},
 		middlewares.AdminIPAllowlist(d.Cfg.AdminAllowedCIDRs), adminLoginRL, h.AdminLogin)
@@ -232,6 +233,28 @@ func New(d Deps) (*gin.Engine, []RouteSpec) {
 	ph(http.MethodDelete, "/photos/:photoId", h.DeletePhoto)
 	ph(http.MethodGet, "/preview", h.PreviewProfile)
 	ph(http.MethodGet, "/publication-status", h.ProfessionalPublicationStatus)
+
+	// ---- professional space, independent professionals only: the
+	// establishment-identity and billing access a house's manager would
+	// otherwise handle on her behalf (ADR-028). An employed professional
+	// (actor.Independent == false) is refused by RequireIndependent.
+	pi := api.Group("/professional/me",
+		auth.RequireAuth(), middlewares.RequireRole(models.RoleProfessional), middlewares.RequireIndependent(), middlewares.RequirePasswordChanged(), write)
+	pih := func(method, path string, hs ...gin.HandlerFunc) {
+		r.handle(pi, RouteSpec{Method: method, Path: path, Access: pro}, hs...)
+	}
+	pih(http.MethodGet, "/establishment", h.GetEstablishment)
+	pih(http.MethodPut, "/establishment", h.UpdateEstablishment)
+	pih(http.MethodPut, "/establishment/contacts", h.ReplaceEstablishmentContacts)
+	pih(http.MethodGet, "/billing/subscription", h.CurrentSubscription)
+	pih(http.MethodPost, "/billing/subscription", h.Subscribe)
+	pih(http.MethodPost, "/billing/subscription/renew", h.Renew)
+	pih(http.MethodPost, "/billing/subscription/cancel", h.CancelSubscription)
+	pih(http.MethodPost, "/billing/subscription/resume", h.ResumeSubscription)
+	pih(http.MethodGet, "/billing/payments", h.Payments)
+	pih(http.MethodGet, "/billing/payments/:id", h.Payment)
+	pih(http.MethodGet, "/billing/invoices", h.Invoices)
+	pih(http.MethodGet, "/billing/invoices/:id/pdf", h.InvoicePDF)
 
 	// ---- billing (manager)
 	b := api.Group("/billing", guard(models.RoleManager)...)

@@ -9,6 +9,7 @@ import { clearPassed, excluded, forget, like, pass } from '../../lib/likes';
 import DeckFilters, { countFilters, filtersFromQuery, filtersToQuery, loadFilters, saveFilters, type Filters } from './DeckFilters';
 import type { components } from '../../lib/api/schema';
 import { Roses } from '../../components/Rose';
+import { useT } from '../../i18n/useT';
 
 type Card = components['schemas']['DiscoverCard'];
 type Deck = { items: Card[]; remaining: number };
@@ -67,6 +68,7 @@ export default function SwipeDeck() {
 }
 
 function DeckBody({ initial, filters, onClearFilters }: { initial: Deck; filters: Filters; onClearFilters: () => void }) {
+  const t = useT();
   const [queue, setQueue] = useState<Card[]>(initial.items);
   const [remaining, setRemaining] = useState(initial.remaining);
   const [history, setHistory] = useState<{ card: Card; choice: Choice }[]>([]);
@@ -110,7 +112,7 @@ function DeckBody({ initial, filters, onClearFilters }: { initial: Deck; filters
         setDrag({ x: 0, y: 0, active: false });
         setExiting(null);
         setPhoto(0);
-        setAnnounce(choice === 'like' ? `${card.display_name} ajouté·e à tes favoris` : `${card.display_name} passé·e`);
+        setAnnounce(t(choice === 'like' ? 'discover.likedAnnounce' : 'discover.passedAnnounce', { name: card.display_name }));
       }, EXIT_MS);
       if (choice === 'like') {
         like({ id: card.id, slug: card.slug, display_name: card.display_name, establishment_name: card.establishment_name,
@@ -131,7 +133,7 @@ function DeckBody({ initial, filters, onClearFilters }: { initial: Deck; filters
     setQueue((q) => [last.card, ...q]);
     setRemaining((r) => r + 1);
     setPhoto(0);
-    setAnnounce(`${last.card.display_name} revient dans la pile`);
+    setAnnounce(t('discover.undoneAnnounce', { name: last.card.display_name }));
   }, [history, exiting]);
 
   // Keyboard: ← pass, → like, Backspace undo.
@@ -217,47 +219,45 @@ function DeckBody({ initial, filters, onClearFilters }: { initial: Deck; filters
             aria-roledescription="carte"
             aria-label={top.display_name}
           >
-            <span className="os-deck__stamp os-deck__stamp--like" style={{ opacity: likeOpacity }}>J’aime</span>
-            <span className="os-deck__stamp os-deck__stamp--pass" style={{ opacity: passOpacity }}>Passer</span>
+            <span className="os-deck__stamp os-deck__stamp--like" style={{ opacity: likeOpacity }}>{t('discover.likeStamp')}</span>
+            <span className="os-deck__stamp os-deck__stamp--pass" style={{ opacity: passOpacity }}>{t('discover.passStamp')}</span>
             <DeckCard card={top} photo={photo} />
           </div>
         </div>
       ) : (
-        <EmptyState title={countFilters(filters) ? 'Aucun profil ne correspond à tes filtres' : 'Tu as vu tous les profils disponibles'}>
-          {countFilters(filters)
-            ? 'Élargis tes filtres, ou revois les profils que tu as passés.'
-            : 'Reviens plus tard pour découvrir de nouvelles personnes, ou revois celles que tu as passées.'}
+        <EmptyState title={countFilters(filters) ? t('discover.emptyWithFiltersTitle') : t('discover.emptyNoFiltersTitle')}>
+          {countFilters(filters) ? t('discover.emptyWithFiltersBody') : t('discover.emptyNoFiltersBody')}
         </EmptyState>
       )}
 
       {top ? (
         <HStack gap="5" justify="center">
-          <button type="button" className="os-deck__btn" onClick={() => void undo()} disabled={history.length === 0 || !!exiting} aria-label="Annuler le dernier choix (Retour arrière)" title="Annuler (Retour arrière)">
+          <button type="button" className="os-deck__btn" onClick={() => void undo()} disabled={history.length === 0 || !!exiting} aria-label={t('discover.undoAriaLabel')} title={t('discover.undoTitle')}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M9 14L4 9l5-5" /><path d="M4 9h10a6 6 0 010 12h-3" /></svg>
           </button>
-          <button type="button" className="os-deck__btn os-deck__btn--lg os-deck__btn--pass" onClick={() => choose('pass')} disabled={!!exiting} aria-label="Passer (flèche gauche)" title="Passer (←)">
+          <button type="button" className="os-deck__btn os-deck__btn--lg os-deck__btn--pass" onClick={() => choose('pass')} disabled={!!exiting} aria-label={t('discover.passAriaLabel')} title={t('discover.passTitle')}>
             <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
           </button>
-          <button type="button" className="os-deck__btn os-deck__btn--lg os-deck__btn--like" onClick={() => choose('like')} disabled={!!exiting} aria-label="J’aime, ajouter aux favoris (flèche droite)" title="J’aime (→)">
+          <button type="button" className="os-deck__btn os-deck__btn--lg os-deck__btn--like" onClick={() => choose('like')} disabled={!!exiting} aria-label={t('discover.likeAriaLabel')} title={t('discover.likeTitle')}>
             <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.5-9.2C1.1 8.5 3.2 5 6.6 5c2 0 3.4 1.1 4.2 2.4h2.4C14 6.1 15.4 5 17.4 5c3.4 0 5.5 3.5 4.1 6.8C19.5 16.4 12 21 12 21z" /></svg>
           </button>
-          <a className="os-deck__btn" href={`/profils/${top.slug}`} aria-label={`Voir la fiche de ${top.display_name}`} title="Voir la fiche">
+          <a className="os-deck__btn" href={`/profils/${top.slug}`} aria-label={t('discover.viewProfileAriaLabel', { name: top.display_name })} title={t('discover.viewProfileTitle')}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v6M12 7.5v.5" /></svg>
           </a>
         </HStack>
       ) : (
         <HStack gap="3" wrap="wrap" justify="center">
-          <Button colorPalette="brand" onClick={() => void restore()}>Revoir les profils passés</Button>
-          {countFilters(filters) > 0 && <Button variant="outline" onClick={onClearFilters}>Effacer les filtres</Button>}
-          <Button asChild variant="outline"><a href="/favoris">Voir mes favoris</a></Button>
-          {history.length > 0 && <Button variant="ghost" onClick={() => void undo()}>Annuler le dernier choix</Button>}
+          <Button colorPalette="brand" onClick={() => void restore()}>{t('discover.restoreButton')}</Button>
+          {countFilters(filters) > 0 && <Button variant="outline" onClick={onClearFilters}>{t('discover.clearFiltersButton')}</Button>}
+          <Button asChild variant="outline"><a href="/favoris">{t('discover.viewFavoritesButton')}</a></Button>
+          {history.length > 0 && <Button variant="ghost" onClick={() => void undo()}>{t('discover.undoLastButton')}</Button>}
         </HStack>
       )}
       <Text fontSize="xs" color="fg.subtle" textAlign="center">
-        Glisse la carte · ← passer · → j’aime · Retour arrière pour annuler · touche la photo pour la suivante
+        {t('discover.hintLine')}
       </Text>
       <Text fontSize="xs" color="fg.subtle" textAlign="center">
-        Sans compte : tes choix restent dans ce navigateur. <a href="/favoris">Mes favoris</a>
+        {t('discover.noAccountLine')} <a href="/favoris">{t('discover.myFavoritesLink')}</a>
       </Text>
       {error && <Text color="danger" role="alert">{error}</Text>}
     </Stack>
@@ -265,6 +265,7 @@ function DeckBody({ initial, filters, onClearFilters }: { initial: Deck; filters
 }
 
 function DeckCard({ card, photo, behind = false }: { card: Card; photo: number; behind?: boolean }) {
+  const t = useT();
   const src = card.photos[Math.min(photo, card.photos.length - 1)];
   return (
     <div className={`os-deck__face${behind ? ' os-deck__face--behind' : ''}`} aria-hidden={behind}>
@@ -280,9 +281,8 @@ function DeckCard({ card, photo, behind = false }: { card: Card; photo: number; 
             {card.display_name}{card.age ? <span className="os-deck__age">, {card.age}</span> : null}
           </h2>
           <p className="os-deck__meta">
-            {card.establishment_name}
-            {card.city ? ` · ${card.city}` : ''}
-            {card.price_from_cents != null && <> · dès <Roses cents={card.price_from_cents} /></>}
+            {[card.establishment_name, card.city].filter(Boolean).join(' · ')}
+            {card.price_from_cents != null && <>{card.establishment_name || card.city ? ' · ' : ''}{t('common.priceFromPrefix')} <Roses cents={card.price_from_cents} /></>}
           </p>
           {card.headline && <p className="os-deck__headline">{card.headline}</p>}
           {card.categories.length > 0 && (

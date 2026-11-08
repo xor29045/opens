@@ -13,15 +13,15 @@ import (
 
 type BillingRepo struct{ base }
 
-func (r *BillingRepo) ActivePlans(ctx context.Context) ([]models.SubscriptionPlan, error) {
+func (r *BillingRepo) ActivePlans(ctx context.Context, independent bool) ([]models.SubscriptionPlan, error) {
 	var out []models.SubscriptionPlan
-	err := r.db(ctx).Where("is_active").Order("amount_cents").Find(&out).Error
+	err := r.db(ctx).Where("is_active AND for_independent = ?", independent).Order("amount_cents").Find(&out).Error
 	return out, err
 }
 
-func (r *BillingRepo) PlanByCode(ctx context.Context, code string) (*models.SubscriptionPlan, error) {
+func (r *BillingRepo) PlanByCode(ctx context.Context, code string, independent bool) (*models.SubscriptionPlan, error) {
 	var p models.SubscriptionPlan
-	err := r.db(ctx).Where("code = ? AND is_active", code).Take(&p).Error
+	err := r.db(ctx).Where("code = ? AND is_active AND for_independent = ?", code, independent).Take(&p).Error
 	return &p, err
 }
 
@@ -31,10 +31,10 @@ func (r *BillingRepo) PlanByID(ctx context.Context, id uuid.UUID) (*models.Subsc
 	return &p, err
 }
 
-// DefaultPlan returns the cheapest active plan (used for limits before any subscription).
-func (r *BillingRepo) DefaultPlan(ctx context.Context) (*models.SubscriptionPlan, error) {
+// DefaultPlan returns the cheapest active plan for this kind of account.
+func (r *BillingRepo) DefaultPlan(ctx context.Context, independent bool) (*models.SubscriptionPlan, error) {
 	var p models.SubscriptionPlan
-	err := r.db(ctx).Where("is_active").Order("amount_cents").Take(&p).Error
+	err := r.db(ctx).Where("is_active AND for_independent = ?", independent).Order("amount_cents").Take(&p).Error
 	return &p, err
 }
 

@@ -36,8 +36,8 @@ const (
 
 var LimitPayment = []ratelimit.Limit{ratelimit.PerHour(10)}
 
-func (s *BillingService) Plans(ctx context.Context) ([]models.SubscriptionPlan, error) {
-	p, err := s.Repos.Billing.ActivePlans(ctx)
+func (s *BillingService) Plans(ctx context.Context, independent bool) ([]models.SubscriptionPlan, error) {
+	p, err := s.Repos.Billing.ActivePlans(ctx, independent)
 	if err != nil {
 		return nil, apperr.Internal(err)
 	}
@@ -86,6 +86,14 @@ func (s *BillingService) Current(ctx context.Context, actor *rbac.Actor) (*Subsc
 	return out, nil
 }
 
+// renewalLeadFor keeps a weekly plan from being due again two days after payment.
+func renewalLeadFor(plan *models.SubscriptionPlan) time.Duration {
+	if plan.IntervalDays <= 7 {
+		return 2 * 24 * time.Hour
+	}
+	return renewalLead
+}
+
 // reminderFor computes the in-app reminder state (RM-32, RM-33) — there is
 // no e-mail, the dashboard shows a banner and a badge.
 func reminderFor(sub *models.Subscription, plan *models.SubscriptionPlan, now time.Time) Reminder {
@@ -96,7 +104,7 @@ func reminderFor(sub *models.Subscription, plan *models.SubscriptionPlan, now ti
 	days := int(end.Sub(now).Hours() / 24)
 	switch sub.Status {
 	case models.SubActive, models.SubTrialing:
-		if end.Sub(now) <= renewalLead {
+		if end.Sub(now) <= renewalLeadFor(plan) {
 			return Reminder{Level: "renewal_due", DueAt: &end, DaysLeft: &days}
 		}
 	case models.SubPastDue:
@@ -132,9 +140,9 @@ func (s *BillingService) Subscribe(ctx context.Context, actor *rbac.Actor, planC
 			return apperr.NotFound("establishment")
 		}
 		if planCode == "" {
-			plan, err = s.Repos.Billing.DefaultPlan(ctx)
+			plan, err = s.Repos.Billing.DefaultPlan(ctx, actor.Independent)
 		} else {
-			plan, err = s.Repos.Billing.PlanByCode(ctx, planCode)
+			plan, err = s.Repos.Billing.PlanByCode(ctx, planCode, actor.Independent)
 		}
 		if err != nil {
 			return apperr.Invalid("plan_code", "unknown_plan")
@@ -249,7 +257,11 @@ func (s *BillingService) newPayment(ctx context.Context, sub *models.Subscriptio
 
 // attachInvoice creates the provider invoice outside of any DB transaction.
 func (s *BillingService) attachInvoice(ctx context.Context, p *models.Payment, est *models.Establishment) (*models.Payment, error) {
-	back := s.Cfg.BaseURL + "/gerant/dashboard/abonnement?payment=" + p.ID.String()
+	page := "/gerant/dashboard/abonnement"
+	if s.Auth.isSoloEstablishment(ctx, est) {
+		page = "/independant/dashboard/abonnement"
+	}
+	back := s.Cfg.BaseURL + page + "?payment=" + p.ID.String()
 	inv, err := s.Payment.CreateInvoice(ctx, payment.InvoiceRequest{
 		OrderID: p.ID.String(), AmountCents: p.AmountCents, Currency: p.Currency,
 		Description:    "Abonnement plateforme — " + est.LegalName,
@@ -512,17 +524,14 @@ func (s *BillingService) markPaid(ctx context.Context, p *models.Payment) error 
 }
 
 type billingSnapshot struct {
-	Number         string `json:"number"`
-	LegalName      string `json:"legal_name"`
-	DisplayName    string `json:"display_name"`
-	Address        string `json:"address"`
-	PeriodStart    string `json:"period_start"`
-	PeriodEnd      string `json:"period_end"`
-	PlatformName   string `json:"platform_legal_name"`
-	PlatformNumber string `json:"platform_company_number"`
-	PlatformAddr   string `json:"platform_address"`
-	PayCurrency    string `json:"pay_currency"`
-	PayAmount      string `json:"pay_amount"`
+	Number      string `json:"number"`
+	LegalName   string `json:"legal_name"`
+	DisplayName string `json:"display_name"`
+	Address     string `json:"address"`
+	PeriodStart string `json:"period_start"`
+	PeriodEnd   string `json:"period_end"`
+	PayCurrency string `json:"pay_currency"`
+	PayAmount   string `json:"pay_amount"`
 }
 
 // issueInvoice numbers invoices without gaps per year (RM-36) under a
@@ -554,8 +563,7 @@ func (s *BillingService) issueInvoice(ctx context.Context, p *models.Payment, no
 		return apperr.Internal(err)
 	}
 	snap := billingSnapshot{Number: number, LegalName: est.LegalName, DisplayName: est.DisplayName,
-		Address:      deref(est.Address),
-		PlatformName: s.Cfg.PlatformLegalName, PlatformNumber: s.Cfg.PlatformCompanyNumber, PlatformAddr: s.Cfg.PlatformAddress,
+		Address:     deref(est.Address),
 		PayCurrency: deref(fresh.PayCurrency), PayAmount: deref(fresh.PayAmountReceived)}
 	if fresh.PeriodStart != nil {
 		snap.PeriodStart = fresh.PeriodStart.Format("2006-01-02")
@@ -577,10 +585,6 @@ func renderInvoice(inv *models.Invoice, snap billingSnapshot) []byte {
 	lines := []pdf.Line{
 		{X: 50, Y: 790, Size: 18, Bold: true, Text: "Facture " + inv.Number},
 		{X: 50, Y: 765, Size: 10, Text: "Date d’émission : " + inv.IssuedAt.Format("02/01/2006")},
-		{X: 50, Y: 730, Size: 11, Bold: true, Text: "Émetteur"},
-		{X: 50, Y: 715, Size: 10, Text: snap.PlatformName},
-		{X: 50, Y: 702, Size: 10, Text: "N° d’entreprise : " + snap.PlatformNumber},
-		{X: 50, Y: 689, Size: 10, Text: snap.PlatformAddr},
 		{X: 320, Y: 730, Size: 11, Bold: true, Text: "Client"},
 		{X: 320, Y: 715, Size: 10, Text: snap.LegalName},
 		{X: 320, Y: 702, Size: 10, Text: snap.Address},
@@ -655,6 +659,10 @@ func (s *BillingService) CreateRenewalInvoices(ctx context.Context) (int, error)
 	n := 0
 	for _, sub := range subs {
 		if sub.CancelAtPeriodEnd {
+			continue
+		}
+		plan, err := s.Repos.Billing.PlanByID(ctx, sub.PlanID)
+		if err != nil || sub.CurrentPeriodEnd.After(now.Add(renewalLeadFor(plan))) {
 			continue
 		}
 		if _, err := s.Repos.Billing.OpenPayment(ctx, sub.ID, now); err == nil {
@@ -809,7 +817,7 @@ func (s *BillingService) AdminActivate(ctx context.Context, establishmentID uuid
 				return apperr.Internal(err)
 			}
 		case database.IsNotFound(err):
-			plan, err := s.Repos.Billing.DefaultPlan(ctx)
+			plan, err := s.Repos.Billing.DefaultPlan(ctx, s.Auth.isSoloEstablishment(ctx, est))
 			if err != nil {
 				return apperr.Internal(err)
 			}

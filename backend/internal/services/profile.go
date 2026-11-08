@@ -408,6 +408,69 @@ func (s *ProfileService) CreateByManager(ctx context.Context, actor *rbac.Actor,
 	return out, err
 }
 
+// RegisterIndependent creates a self-employed professional account: a User
+// (PROFESSIONAL), her own one-person establishment (she is its manager), and
+// her one profile, atomically. Unlike CreateByManager this is reachable with
+// no authentication: it is the independent-professional self-registration
+// endpoint. She can never add further staff (POST /manager/profiles stays
+// manager-only), so the account stays solo by construction.
+func (s *ProfileService) RegisterIndependent(ctx context.Context, in RegisterInput) (*AuthResult, error) {
+	if err := s.Auth.checkCredentials(ctx, in, false); err != nil {
+		return nil, err
+	}
+	u, err := s.Auth.newUser(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return s.createIndependent(ctx, u)
+}
+
+// createIndependent starts the profile under the account's pseudo; she can
+// rename it from her profile page.
+func (s *ProfileService) createIndependent(ctx context.Context, u *models.User) (*AuthResult, error) {
+	cols, err := validateProfileInput(ProfileInput{DisplayName: u.Username})
+	if err != nil {
+		return nil, err
+	}
+	var codes []string
+	err = s.tx(ctx, func(ctx context.Context) error {
+		if err := s.Auth.createUser(ctx, u, models.RoleProfessional); err != nil {
+			return err
+		}
+		now := s.now()
+		e := &models.Establishment{
+			ID: models.NewID(), ManagerUserID: u.ID, Slug: "pro-" + strings.ToLower(crypto.RandomPassword(8)),
+			DisplayName: cols["display_name"].(string), OpeningHours: models.JSON("{}"), CreatedAt: now, UpdatedAt: now,
+		}
+		if err := s.Repos.Establishments.Create(ctx, e); err != nil {
+			return apperr.Internal(err)
+		}
+		slug, err := s.uniqueSlug(ctx, cols["display_name"].(string))
+		if err != nil {
+			return err
+		}
+		p := &models.Profile{ID: models.NewID(), EstablishmentID: e.ID, UserID: &u.ID, Slug: slug, Status: models.ProfileDraft,
+			Languages: models.StringArray{}, ExtraAttributes: models.JSON("{}"), LastEditedBy: &u.ID, CreatedAt: now, UpdatedAt: now,
+			DisplayName: cols["display_name"].(string)}
+		if err := s.Repos.Profiles.Create(ctx, p); err != nil {
+			return apperr.Internal(err)
+		}
+		cols["last_edited_by"] = u.ID
+		if err := s.Repos.Profiles.Update(ctx, p.ID, cols); err != nil {
+			return apperr.Internal(err)
+		}
+		if err := s.Publication.Recompute(ctx, e.ID); err != nil {
+			return err
+		}
+		codes, err = s.Auth.issueRecoveryCodes(ctx, u.ID)
+		return err
+	})
+	if err != nil {
+		return nil, err
+	}
+	return s.Auth.afterRegister(ctx, u, codes)
+}
+
 // CreateAccount gives a login to a profile of the house that has none yet.
 func (s *ProfileService) CreateAccount(ctx context.Context, actor *rbac.Actor, id uuid.UUID, account AccountInput) (*ProfileDetail, error) {
 	if err := s.requireManager(actor); err != nil {

@@ -45,6 +45,7 @@ type User struct {
 	RecoveryCodesConfirmed bool       `json:"recovery_codes_confirmed"`
 	CreatedAt              time.Time  `json:"created_at"`
 	LastLoginAt            *time.Time `json:"last_login_at"`
+	Independent            bool       `json:"independent,omitempty"`
 }
 
 func NewUser(u *models.User) *User {
@@ -53,6 +54,15 @@ func NewUser(u *models.User) *User {
 	}
 	return &User{ID: u.ID, Username: u.Username, Role: u.Role, Status: u.Status, MustChangePassword: u.MustChangePassword,
 		RecoveryCodesConfirmed: u.RecoveryCodesConfirmedAt != nil, CreatedAt: u.CreatedAt, LastLoginAt: u.LastLoginAt}
+}
+
+// newAuthUser is NewUser with the Independent flag set (login/register/refresh/me only).
+func newAuthUser(u *models.User, independent bool) *User {
+	out := NewUser(u)
+	if out != nil {
+		out.Independent = independent
+	}
+	return out
 }
 
 type AdminUser struct {
@@ -81,7 +91,7 @@ type AuthResponse struct {
 
 func NewAuthResponse(r *services.AuthResult) AuthResponse {
 	return AuthResponse{AccessToken: r.Session.AccessToken, TokenType: "Bearer", ExpiresAt: r.Session.ExpiresAt,
-		User: NewUser(r.User), RecoveryCodes: r.RecoveryCodes}
+		User: newAuthUser(r.User, r.Independent), RecoveryCodes: r.RecoveryCodes}
 }
 
 type MeResponse struct {
@@ -106,7 +116,8 @@ type ProfileRef struct {
 }
 
 func NewMe(m *services.MeResult) MeResponse {
-	out := MeResponse{User: NewUser(m.User), RecoveryCodesRemaining: m.RecoveryRemaining}
+	independent := m.User.Role == models.RoleProfessional && m.Establishment != nil && m.Establishment.ManagerUserID == m.User.ID
+	out := MeResponse{User: newAuthUser(m.User, independent), RecoveryCodesRemaining: m.RecoveryRemaining}
 	if m.Establishment != nil {
 		out.Establishment = &EstablishmentRef{ID: m.Establishment.ID, Slug: m.Establishment.Slug, DisplayName: m.Establishment.DisplayName}
 	}

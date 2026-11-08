@@ -50,13 +50,21 @@ INSERT INTO categories (slug, name, position) VALUES ('prestations', 'Prestation
 INSERT INTO categories (slug, name, position, parent_id) VALUES
  ('massage', 'Massage', 0, (SELECT id FROM categories WHERE slug = 'prestations')),
  ('massage-tantrique', 'Massage tantrique', 1, (SELECT id FROM categories WHERE slug = 'prestations')),
- ('accompagnement', 'Accompagnement', 2, (SELECT id FROM categories WHERE slug = 'prestations')),
- ('domination', 'Domination', 3, (SELECT id FROM categories WHERE slug = 'prestations')),
- ('soumission', 'Soumission', 4, (SELECT id FROM categories WHERE slug = 'prestations')),
- ('fetichisme', 'Fétichisme', 5, (SELECT id FROM categories WHERE slug = 'prestations')),
- ('jeux-de-role', 'Jeux de rôle', 6, (SELECT id FROM categories WHERE slug = 'prestations')),
- ('duo', 'Duo', 7, (SELECT id FROM categories WHERE slug = 'prestations')),
- ('couples', 'Couples', 8, (SELECT id FROM categories WHERE slug = 'prestations'));
+ ('domination', 'Domination', 2, (SELECT id FROM categories WHERE slug = 'prestations')),
+ ('soumission', 'Soumission', 3, (SELECT id FROM categories WHERE slug = 'prestations')),
+ ('fetichisme', 'Fétichisme', 4, (SELECT id FROM categories WHERE slug = 'prestations')),
+ ('sodomie', 'Sodomie', 5, (SELECT id FROM categories WHERE slug = 'prestations')),
+ ('fellations', 'Fellation', 6, (SELECT id FROM categories WHERE slug = 'prestations')),
+ ('BDSM', 'BDS%', 7, (SELECT id FROM categories WHERE slug = 'prestations')),
+ ('jeux-de-role', 'Jeux de rôle', 8, (SELECT id FROM categories WHERE slug = 'prestations')),
+ ('shibari', 'Shibari', 9, (SELECT id FROM categories WHERE slug = 'prestations')),
+ ('bondage', 'Bondage', 10, (SELECT id FROM categories WHERE slug = 'prestations')),
+ ('masturbation', 'Masturbation', 11, (SELECT id FROM categories WHERE slug = 'prestations')),
+ ('cunnilingus', 'Cunnilingus', 12, (SELECT id FROM categories WHERE slug = 'prestations')),
+ ('sexe-anal', 'Sexe anal', 13, (SELECT id FROM categories WHERE slug = 'prestations')),
+ ('anulingus', 'Anulingus', 14, (SELECT id FROM categories WHERE slug = 'prestations')),
+ ('plan-a-trois', 'Plan à trois', 15, (SELECT id FROM categories WHERE slug = 'prestations'));
+
 INSERT INTO categories (slug, name, position) VALUES ('lieu', 'Lieu', 1);
 INSERT INTO categories (slug, name, position, parent_id) VALUES
  ('sur-place', 'Sur place', 0, (SELECT id FROM categories WHERE slug = 'lieu')),

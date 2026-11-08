@@ -1,9 +1,18 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Box, Input } from '@chakra-ui/react';
+import { Box, IconButton, Input } from '@chakra-ui/react';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { config } from '@fortawesome/fontawesome-svg-core';
+import '@fortawesome/fontawesome-svg-core/styles.css';
+import { faMagnifyingGlass, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { api } from '../lib/api/client';
 import { filtersToQuery, loadFilters } from '../features/client/DeckFilters';
 import type { components } from '../lib/api/schema';
+import { defaultLocale, type Locale } from '../i18n/locales';
+import { translate } from '../i18n/translate';
+
+// Le CSS est importé ci-dessus : on évite l'injection automatique (icônes géantes au premier rendu SSR).
+config.autoAddCss = false;
 
 type Region = components['schemas']['Region'];
 
@@ -14,9 +23,16 @@ const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCa
  * come from GET /regions; submitting opens /decouvrir?city=<slug>, keeping
  * the other filters remembered in this browser.
  */
-export default function SearchBar() {
+export default function SearchBar({ locale = defaultLocale }: { locale?: Locale } = {}) {
+  const t = (key: string, vars?: Record<string, string | number>) => translate(locale, key, vars);
   // Starts empty on the server and on hydration, then picks up ?city=.
   const [text, setText] = useState('');
+  // On mobile/tablet the input is collapsed behind a round search button.
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (mobileOpen) inputRef.current?.focus();
+  }, [mobileOpen]);
   useEffect(() => {
     setText(new URLSearchParams(window.location.search).get('city') ?? '');
   }, []);
@@ -60,33 +76,79 @@ export default function SearchBar() {
       return;
     }
     window.location.href = `/decouvrir?${filtersToQuery({ ...loadFilters(), city: city.slug })}`;
+    setMobileOpen(false);
   };
 
   return (
-    <Box as="form" role="search" onSubmit={submit} flex="1" minW="0" maxW="420px">
-      <Input
+    <>
+      <IconButton
+        type="button"
+        aria-label={t('nav.searchButtonAriaLabel')}
+        onClick={() => setMobileOpen(true)}
         size="sm"
-        type="search"
-        name="ville"
-        list="os-search-cities"
-        placeholder="Rechercher une ville ou un département"
-        aria-label="Rechercher par ville ou département"
-        aria-invalid={notFound || undefined}
-        title={notFound ? 'Aucun département ne correspond' : undefined}
+        variant="outline"
         borderRadius="full"
-        bg="bg.subtle"
-        value={shown}
-        onChange={(e) => {
-          setText(e.target.value);
-          setNotFound(false);
-        }}
-      />
-      <datalist id="os-search-cities">
-        {cities.map((c) => <option key={c.id} value={c.name} />)}
-      </datalist>
-      <Box as="span" className="visually-hidden" aria-live="polite">
-        {notFound ? 'Aucun département ne correspond à ta recherche.' : ''}
+        display={{ base: mobileOpen ? 'none' : 'inline-flex', lg: 'none' }}
+      >
+        <FontAwesomeIcon icon={faMagnifyingGlass} />
+      </IconButton>
+      <Box
+        as="form"
+        role="search"
+        onSubmit={submit}
+        flex="1"
+        minW="0"
+        maxW={{ base: 'none', lg: '420px' }}
+        display={{ base: mobileOpen ? 'flex' : 'none', lg: 'flex' }}
+        alignItems="center"
+        gap="2"
+        position={{ base: 'fixed', lg: 'static' }}
+        top={{ base: 0, lg: 'auto' }}
+        left={{ base: 0, lg: 'auto' }}
+        right={{ base: 0, lg: 'auto' }}
+        h={{ base: '16', lg: 'auto' }}
+        px={{ base: '5', lg: '0' }}
+        bg={{ base: 'rgba(12, 15, 20, 0.97)', lg: 'transparent' }}
+        zIndex={{ base: 20, lg: 'auto' }}
+      >
+        <Input
+          ref={inputRef}
+          size="sm"
+          type="search"
+          name="ville"
+          list="os-search-cities"
+          placeholder={t('nav.searchPlaceholder')}
+          aria-label={t('nav.searchAriaLabel')}
+          aria-invalid={notFound || undefined}
+          title={notFound ? t('nav.searchNotFoundTitle') : undefined}
+          borderRadius="full"
+          bg="bg.subtle"
+          flex="1"
+          minW="0"
+          value={shown}
+          onChange={(e) => {
+            setText(e.target.value);
+            setNotFound(false);
+          }}
+        />
+        <IconButton
+          type="button"
+          aria-label={t('nav.searchCloseAriaLabel')}
+          onClick={() => setMobileOpen(false)}
+          size="sm"
+          variant="ghost"
+          borderRadius="full"
+          display={{ base: 'inline-flex', lg: 'none' }}
+        >
+          <FontAwesomeIcon icon={faXmark} />
+        </IconButton>
+        <datalist id="os-search-cities">
+          {cities.map((c) => <option key={c.id} value={c.name} />)}
+        </datalist>
+        <Box as="span" className="visually-hidden" aria-live="polite">
+          {notFound ? t('nav.searchNotFoundAnnounce') : ''}
+        </Box>
       </Box>
-    </Box>
+    </>
   );
 }

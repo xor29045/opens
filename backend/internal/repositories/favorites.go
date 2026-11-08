@@ -37,7 +37,7 @@ func (r *FavoriteRepo) published(ctx context.Context) *gorm.DB {
 }
 
 const discoverColumns = `p.id, p.slug, p.display_name, p.headline, p.price_from_cents, p.languages, p.age,
-	e.slug AS establishment_slug, e.display_name AS establishment_name, c.name AS city_name`
+	e.slug AS establishment_slug, ` + publicHouseNameSQL + `, c.name AS city_name`
 
 // Discover returns up to limit published profiles matching f and not in
 // exclude, in random order, and the number of such profiles in total.

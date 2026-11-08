@@ -1,82 +1,119 @@
 ---
-import Public from '../layouts/Public.astro';
+import Public from "../layouts/Public.astro";
+import { translate } from "../i18n/translate";
 
 // No client accounts (ADR-023): visitors go straight to the deck.
-const discover = '/decouvrir';
+const discover = "/decouvrir";
+const locale = Astro.locals.locale ?? "fr";
+const t = (key: string, vars?: Record<string, string | number>) => translate(locale, key, vars);
 ---
-<Public
-  title="Professionnel·les et maisons près de chez toi"
-  description="Découvre les professionnel·les des maisons partenaires. Coordonnées protégées."
-  contained={false}
->
-  <section class="os-hero" aria-labelledby="hero-title">
-    <svg class="os-hero__deco" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <g fill="none" stroke="currentColor" stroke-width="1">
-        <circle cx="1040" cy="120" r="180" />
-        <circle cx="1040" cy="120" r="260" />
-        <circle cx="1040" cy="120" r="340" />
-        <circle cx="1040" cy="120" r="420" />
-      </g>
-    </svg>
-    <div class="os-container os-hero__grid" style="position: relative;">
-      <div>
-        <span class="os-eyebrow">Maisons partenaires</span>
-        <h1 id="hero-title" class="os-title os-title--xl">
-          Trouve le bonheur<br /><em>dans ta ville</em>.
-        </h1>
-        <p class="os-lead">Envie de te vider les couilles ?</p>
-        <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px;">
-          <a class="os-btn os-btn--primary" href={discover}>Découvrir les profils</a>
-          <a class="os-btn os-btn--ghost" href="/favoris">Mes favoris</a>
-        </div>
-        <div class="os-stats">
-          <div class="os-stat"><strong>100 %</strong><span>coordonnées sous ton contrôle</span></div>
-        </div>
-      </div>
-      <div class="os-mosaic" aria-hidden="true">
-        {[0, 1, 2, 3].map((frame) => (
-          <div class="os-mosaic__item">
-            {[0, 1, 2].map((slide) => (
-              <img
-                src={`/hero/hero-${frame + 1 + slide * 4}.webp`}
-                alt=""
-                width="900"
-                height="1200"
-                loading={slide === 0 ? 'eager' : 'lazy'}
-                decoding="async"
-                style={`--os-delay: ${slide * 5 - frame * 1.25}s`}
-              />
-            ))}
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
 
-  <section class="os-section" aria-label="Rejoindre la plateforme">
-    <div class="os-container os-split">
-      <div class="os-split__panel os-split__panel--accent">
-        <span class="os-eyebrow">Établissements</span>
-        <h3>Tu fais bosser ?</h3>
-        <p>Présentez votre établissement et votre équipe à une clientèle qui cherche la sérénité.</p>
-        <ul>
-          <li>Fiche établissement avec horaires et coordonnées</li>
-          <li>Profils illimités, gérés depuis un seul compte</li>
-          <li>Statistiques de consultation</li>
-        </ul>
-        <a class="os-btn os-btn--primary" href="/gerant/register">Inscrire ma maison</a>
-      </div>
-      <div class="os-split__panel">
-        <span class="os-eyebrow">Professionnel·les</span>
-        <h3>Tu veux bosser ?</h3>
-        <p>Votre maison crée votre profil et vous remet un pseudo et un mot de passe : connectez-vous pour compléter photos, présentation, tarifs et coordonnées.</p>
-        <ul>
-          <li>Aucune inscription : vos accès viennent de votre maison</li>
-          <li>Vous choisissez la visibilité de chaque coordonnée</li>
-          <li>Publication dès que l’abonnement de la maison est payé</li>
-        </ul>
-        <a class="os-btn os-btn--ghost" href="/pro/login">Me connecter</a>
-      </div>
-    </div>
-  </section>
+<Public
+    title={t("home.pageTitle")}
+    description={t("home.pageDescription")}
+    contained={false}
+>
+    <section class="os-hero" aria-labelledby="hero-title">
+        <svg
+            class="os-hero__deco"
+            viewBox="0 0 1200 600"
+            preserveAspectRatio="xMidYMid slice"
+            aria-hidden="true"
+        >
+            <g fill="none" stroke="currentColor" stroke-width="1">
+                <circle cx="1040" cy="120" r="180" />
+                <circle cx="1040" cy="120" r="260" />
+                <circle cx="1040" cy="120" r="340" />
+                <circle cx="1040" cy="120" r="420" />
+            </g>
+        </svg>
+        <div class="os-container os-hero__grid" style="position: relative;">
+            <div>
+                <span class="os-eyebrow">{t("home.heroEyebrow")}</span>
+                <h1 id="hero-title" class="os-title os-title--xl">
+                    {t("home.heroTitleLine1")}
+                    <br />
+                    <em>{t("home.heroTitleLine2")}</em>.
+                </h1>
+                <p class="os-lead">{t("home.heroLead")}</p>
+                <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px;">
+                    <a class="os-btn os-btn--primary" href={discover}>
+                        {t("home.discoverProfiles")}
+                    </a>
+                    <a class="os-btn os-btn--ghost" href="/favoris">
+                        {t("home.myFavorites")}
+                    </a>
+                </div>
+                <div class="os-stats">
+                    <div class="os-stat">
+                        <strong>{t("home.statValue")}</strong>
+                        <span>{t("home.statLabel")}</span>
+                    </div>
+                </div>
+            </div>
+            <div class="os-mosaic" aria-hidden="true">
+                {[0, 1, 2, 3].map((frame) => (
+                    <div class="os-mosaic__item">
+                        {[0, 1, 2].map((slide) => (
+                            <img
+                                src={`/hero/hero-${frame + 1 + slide * 4}.webp`}
+                                alt=""
+                                width="900"
+                                height="1200"
+                                loading={slide === 0 ? "eager" : "lazy"}
+                                decoding="async"
+                                style={`--os-delay: ${slide * 5 - frame * 1.25}s`}
+                            />
+                        ))}
+                    </div>
+                ))}
+            </div>
+        </div>
+    </section>
+
+    <section class="os-section" aria-label={t("home.joinSectionAriaLabel")}>
+        <div class="os-container os-split">
+            <div class="os-split__panel os-split__panel--accent">
+                <span class="os-eyebrow">{t("home.establishmentsEyebrow")}</span>
+                <h3>{t("home.establishmentsTitle")}</h3>
+                <p>
+                    {t("home.establishmentsBody")}
+                </p>
+                <ul>
+                    <li>{t("home.establishmentsBullet1")}</li>
+                    <li>{t("home.establishmentsBullet2")}</li>
+                    <li>{t("home.establishmentsBullet3")}</li>
+                </ul>
+                <a class="os-btn os-btn--primary" href="/gerant/register">
+                    {t("home.establishmentsCta")}
+                </a>
+                <a class="os-btn os-btn--ghost-gerant" href="/gerant/login">
+                    {t("home.establishmentsLogin")}
+                </a>
+            </div>
+            <div class="os-split__panel">
+                <span class="os-eyebrow">{t("home.professionalsEyebrow")}</span>
+                <h3>{t("home.professionalsTitle")}</h3>
+                <p>
+                    {t("home.professionalsBody")}
+                </p>
+                <ul>
+                    <li>{t("home.professionalsBullet1")}</li>
+                    <li>{t("home.professionalsBullet2")}</li>
+                    <li>{t("home.professionalsBullet3")}</li>
+                </ul>
+                <div style="display: flex; flex-wrap: wrap; gap: 12px;">
+                    <a
+                        class="os-btn os-btn--primary"
+                        href="/independant/register"
+                    >
+                        {t("home.professionalsCta")}
+                    </a>
+                    <a class="os-btn os-btn--ghost" href="/pro/login">
+                        {t("home.professionalsLogin")}
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
 </Public>

@@ -9,7 +9,7 @@ x-backend-env: &backend-env
   TRUSTED_PROXIES: 172.16.0.0/12
   LOG_LEVEL: ${LOG_LEVEL:-debug}
   LOG_FORMAT: text
-  DATABASE_URL: postgres://app_rw:${APP_RW_PASSWORD}@postgres:5432/${APP_DB_NAME}?sslmode=disable
+  DATABASE_URL: postgres://app_rw:dev-rw-pw@postgres:5432/opensex?sslmode=disable
   REDIS_URL: redis://redis:6379/0
   JWT_KEYS_DIR: /keys
   JWT_ACTIVE_KID: dev-1
@@ -23,10 +23,8 @@ x-backend-env: &backend-env
   S3_ENDPOINT: http://minio:9000
   S3_BUCKET: photos
   S3_PUBLIC_ENDPOINT: ${APP_BASE_URL:-https://localhost}   # signed URLs served through Caddy /photos/*
-  S3_ACCESS_KEY: ${MINIO_ROOT_USER}
-  S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD}
-  PLATFORM_LEGAL_NAME: ${PLATFORM_LEGAL_NAME}
-  PLATFORM_COMPANY_NUMBER: ${PLATFORM_COMPANY_NUMBER}
+  S3_ACCESS_KEY: minio-dev
+  S3_SECRET_KEY: dev-minio-pw
   ADMIN_BOOTSTRAP_USERNAME: ${ADMIN_BOOTSTRAP_USERNAME:-}
   ADMIN_BOOTSTRAP_PASSWORD: ${ADMIN_BOOTSTRAP_PASSWORD:-}
   SWAGGER_ENABLED: "true"
@@ -38,16 +36,16 @@ services:
   postgres:
     image: postgres:17-alpine
     environment:
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      APP_DB_NAME: ${APP_DB_NAME}
-      APP_MIGRATOR_PASSWORD: ${APP_MIGRATOR_PASSWORD}
-      APP_RW_PASSWORD: ${APP_RW_PASSWORD}
-      APP_RO_PASSWORD: ${APP_RO_PASSWORD}
+      POSTGRES_PASSWORD: dev-postgres-pw
+      APP_DB_NAME: opensex
+      APP_MIGRATOR_PASSWORD: dev-migrator-pw
+      APP_RW_PASSWORD: dev-rw-pw
+      APP_RO_PASSWORD: dev-ro-pw
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./postgres/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d ${APP_DB_NAME}"]
+      test: ["CMD-SHELL", "pg_isready -U postgres -d opensex"]
       interval: 5s
       retries: 20
 
@@ -64,8 +62,8 @@ services:
   minio:
     image: bitnamilegacy/minio:2025.5.24
     environment:
-      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
-      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+      MINIO_ROOT_USER: minio-dev
+      MINIO_ROOT_PASSWORD: dev-minio-pw
       MINIO_DEFAULT_BUCKETS: photos
     volumes:
       - miniodata:/bitnami/minio/data
@@ -81,7 +79,7 @@ services:
     build: ../backend
     entrypoint: ["/usr/local/bin/ops", "migrate", "up"]
     environment:
-      DATABASE_URL: postgres://app_migrator:${APP_MIGRATOR_PASSWORD}@postgres:5432/${APP_DB_NAME}?sslmode=disable
+      DATABASE_URL: postgres://app_migrator:dev-migrator-pw@postgres:5432/opensex?sslmode=disable
     depends_on:
       postgres:
         condition: service_healthy
@@ -132,7 +130,7 @@ services:
       NO_PROXY: api,minio,frontend,localhost,127.0.0.1
       no_proxy: api,minio,frontend,localhost,127.0.0.1
     ports:
-      - "127.0.0.1:${HTTPS_PORT:-443}:443"
+      - "127.0.0.1:443:443"
     volumes:
       - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddydata:/data

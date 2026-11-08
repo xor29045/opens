@@ -1,7 +1,9 @@
 ---
 import Public from '../layouts/Public.astro';
 import Favorites from '../features/client/Favorites.tsx';
+import { translate } from '../i18n/translate';
+const locale = Astro.locals.locale ?? 'fr';
 ---
-<Public title="Mes favoris" noindex={true}>
+<Public title={translate(locale, 'favorites.title')} noindex={true}>
   <Favorites client:only="react" />
 </Public>

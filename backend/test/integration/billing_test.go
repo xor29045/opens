@@ -108,8 +108,8 @@ func TestSubscriptionLifecycle(t *testing.T) {
 	}
 	catalog := func() float64 { return e.browse("/api/v1/profiles").JSON()["total"].(float64) }
 
-	// J-5: renewal invoice + reminder.
-	e.clock.Advance(25*24*time.Hour + time.Hour)
+	// J-2: renewal invoice + reminder.
+	e.clock.Advance(5*24*time.Hour + time.Hour)
 	run("renewal_invoices")
 	run("renewal_invoices") // no duplicate
 	var open int64
@@ -121,7 +121,7 @@ func TestSubscriptionLifecycle(t *testing.T) {
 		t.Fatal("renewal reminder expected")
 	}
 	// J+1: PAST_DUE, still published (grace).
-	e.clock.Advance(6 * 24 * time.Hour)
+	e.clock.Advance(3 * 24 * time.Hour)
 	run("expire_periods")
 	st := e.subStatus(m)
 	if st["subscription"].(map[string]any)["status"] != "PAST_DUE" || st["reminder"].(map[string]any)["level"] != "past_due" || catalog() != 1 {

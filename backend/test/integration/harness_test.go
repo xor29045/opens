@@ -112,7 +112,6 @@ func newEnv(t *testing.T, opts ...envOpt) *env {
 		CORSAllowedOrigins: []string{origin}, UnderpayToleranceBPS: 100,
 		NOWPaymentsIPNCallbackURL: origin + "/api/v1/webhooks/nowpayments",
 		NOWPaymentsIPNSecret:      "ipn-secret",
-		PlatformLegalName:         "Éditeur SRL", PlatformCompanyNumber: "0403.170.701",
 	}
 	clk := clock.NewFake(time.Date(2026, 11, 2, 12, 0, 0, 0, time.UTC))
 	pay := fake.New("ipn-secret")
@@ -363,8 +362,11 @@ var providerPaymentSeq = 1000
 
 func (e *env) payIPN(paymentID, status, expected, received string) *resp {
 	e.t.Helper()
-	var row struct{ ProviderInvoiceID, ProviderPaymentID *string }
-	e.db.Gorm.Raw(`SELECT provider_invoice_id, provider_payment_id FROM payments WHERE id = ?`, paymentID).Scan(&row)
+	var row struct {
+		ProviderInvoiceID, ProviderPaymentID *string
+		AmountCents                          int64
+	}
+	e.db.Gorm.Raw(`SELECT provider_invoice_id, provider_payment_id, amount_cents FROM payments WHERE id = ?`, paymentID).Scan(&row)
 	pid := ""
 	if row.ProviderPaymentID != nil {
 		pid = *row.ProviderPaymentID
@@ -376,7 +378,7 @@ func (e *env) payIPN(paymentID, status, expected, received string) *resp {
 	if row.ProviderInvoiceID != nil {
 		inv = *row.ProviderInvoiceID
 	}
-	ps := payment.PaymentStatus{PaymentID: pid, InvoiceID: inv, OrderID: paymentID, RawStatus: status, PriceAmount: "500",
+	ps := payment.PaymentStatus{PaymentID: pid, InvoiceID: inv, OrderID: paymentID, RawStatus: status, PriceAmount: payment.CentsToDecimal(row.AmountCents),
 		PriceCurrency: "eur", PayAmount: expected, ActuallyPaid: received, PayCurrency: "btc"}
 	e.pay.SetPayment(ps)
 	body, sig := e.pay.SignedIPN(ps)

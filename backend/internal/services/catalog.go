@@ -59,6 +59,7 @@ type PublicPlace struct {
 type PublicEstablishmentRef struct {
 	Slug        string       `json:"slug"`
 	DisplayName string       `json:"display_name"`
+	Independent bool         `json:"independent"`
 	City        *PublicPlace `json:"city"`
 	Region      *PublicPlace `json:"region"`
 }
@@ -171,7 +172,7 @@ func (s *CatalogService) cards(ctx context.Context, rows []repositories.CatalogR
 	for i, r := range rows {
 		card := ProfileCard{Slug: r.Slug, DisplayName: r.DisplayName, Headline: r.Headline,
 			PriceFromCents: r.PriceFromCents, PublishedAt: r.PublishedAt,
-			Establishment: PublicEstablishmentRef{Slug: r.EstablishmentSlug, DisplayName: r.EstablishmentName,
+			Establishment: PublicEstablishmentRef{Slug: r.EstablishmentSlug, DisplayName: r.EstablishmentName, Independent: r.Independent,
 				City: place(r.CitySlug, r.CityName), Region: place(r.RegionSlug, r.RegionName)}}
 		if ph, ok := primaries[r.ID]; ok {
 			u := s.Profiles.photoURL(ctx, ph.StorageKey, true)
@@ -207,6 +208,9 @@ func (s *CatalogService) build(ctx context.Context, p *models.Profile, mode view
 	ref, err := s.establishmentRef(ctx, e)
 	if err != nil {
 		return nil, err
+	}
+	if p.UserID != nil && *p.UserID == e.ManagerUserID {
+		ref.Independent, ref.DisplayName = true, ""
 	}
 	out := &PublicProfile{ID: p.ID, Slug: p.Slug, DisplayName: p.DisplayName, Headline: p.Headline, Description: p.Description,
 		Age: p.Age, HeightCm: p.HeightCm, WeightKg: p.WeightKg, HairColor: p.HairColor,
@@ -312,6 +316,9 @@ func (s *CatalogService) EstablishmentBySlug(ctx context.Context, slug string) (
 			return nil, apperr.NotFound("establishment")
 		}
 		return nil, apperr.Internal(err)
+	}
+	if s.Auth.isSoloEstablishment(ctx, e) {
+		return nil, apperr.NotFound("establishment")
 	}
 	st, err := s.Publication.EstablishmentState(ctx, e)
 	if err != nil {

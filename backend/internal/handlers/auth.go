@@ -51,6 +51,20 @@ func (h *Handler) RegisterManager(c *gin.Context) {
 	h.authResult(c, http.StatusCreated, res)
 }
 
+func (h *Handler) RegisterIndependent(c *gin.Context) {
+	var req dto.RegisterIndependentRequest
+	if !h.bind(c, &req) {
+		return
+	}
+	res, err := h.Svc.Profiles.RegisterIndependent(c.Request.Context(),
+		services.RegisterInput{Username: req.Username, Password: req.Password})
+	if err != nil {
+		fail(c, err)
+		return
+	}
+	h.authResult(c, http.StatusCreated, res)
+}
+
 func (h *Handler) login(c *gin.Context, admin bool) {
 	var req dto.LoginRequest
 	if !h.bind(c, &req) {

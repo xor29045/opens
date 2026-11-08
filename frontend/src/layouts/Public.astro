@@ -2,6 +2,7 @@
 import Base from './Base.astro';
 import PublicNavbar from '../components/PublicNavbar.tsx';
 import AgeGate from '../components/AgeGate.astro';
+import { translate } from '../i18n/translate';
 interface Props {
   title: string;
   description?: string;
@@ -11,9 +12,11 @@ interface Props {
 }
 const { title, description, noindex, contained = true } = Astro.props;
 const year = new Date().getFullYear();
+const locale = Astro.locals.locale ?? 'fr';
+const t = (key: string, vars?: Record<string, string | number>) => translate(locale, key, vars);
 ---
 <Base title={title} description={description} noindex={noindex}>
-  <PublicNavbar client:load />
+  <PublicNavbar client:load locale={locale} />
   <main id="contenu" class="os-main">
     {contained ? (
       <div class="os-container os-page"><slot /></div>
@@ -27,28 +30,28 @@ const year = new Date().getFullYear();
         <div class="os-footer__brand">
           <a class="os-wordmark" href="/">Open<img class="os-wordmark__logo" src="/icon-192.png" alt="" width="11" height="28" />sex</a>
           <p>
-            Les professionnel·les des maisons partenaires, sans compte à créer.
+            {t('footer.tagline')}
           </p>
         </div>
-        <nav aria-label="Découvrir">
-          <h2>Découvrir</h2>
+        <nav aria-label={t('footer.discoverAriaLabel')}>
+          <h2>{t('footer.discoverHeading')}</h2>
           <ul>
-            <li><a href="/decouvrir">Découvrir les profils</a></li>
-            <li><a href="/favoris">Mes favoris</a></li>
+            <li><a href="/decouvrir">{t('footer.discoverProfiles')}</a></li>
+            <li><a href="/favoris">{t('footer.myFavorites')}</a></li>
           </ul>
         </nav>
-        <nav aria-label="Professionnels">
-          <h2>Professionnels</h2>
+        <nav aria-label={t('footer.professionalsAriaLabel')}>
+          <h2>{t('footer.professionalsHeading')}</h2>
           <ul>
-            <li><a href="/gerant/register">Inscrire ma maison</a></li>
-            <li><a href="/gerant/login">Espace gérant</a></li>
-            <li><a href="/pro/login">Espace professionnel·le</a></li>
+            <li><a href="/gerant/register">{t('footer.registerHouse')}</a></li>
+            <li><a href="/gerant/login">{t('footer.managerSpace')}</a></li>
+            <li><a href="/pro/login">{t('footer.professionalSpace')}</a></li>
           </ul>
         </nav>
       </div>
       <div class="os-footer__legal">
-        <span>© {year} Opensex · Plateforme réservée aux adultes (18+)</span>
-        <span>Maisons partenaires · Coordonnées protégées</span>
+        <span>{t('footer.legalLine', { year })}</span>
+        <span>{t('footer.legalLine2')}</span>
       </div>
     </div>
   </footer>

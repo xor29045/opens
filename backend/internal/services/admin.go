@@ -413,13 +413,8 @@ func (s *AdminService) Delete(ctx context.Context, id uuid.UUID, reason string) 
 					}
 					denied = append(denied, pid)
 				}
-				if sub, err := s.Repos.Billing.CurrentSubscription(ctx, e.ID); err == nil {
-					if err := s.Repos.Billing.UpdateSubscription(ctx, sub.ID, map[string]any{"status": models.SubCanceled, "canceled_at": now}); err != nil {
-						return apperr.Internal(err)
-					}
-				}
-				if err := s.Repos.Establishments.Update(ctx, e.ID, map[string]any{"deleted_at": now, "is_hidden": true, "hidden_reason": "deleted"}); err != nil {
-					return apperr.Internal(err)
+				if err := s.closeEstablishment(ctx, e.ID, now); err != nil {
+					return err
 				}
 			}
 		case models.RoleProfessional:
@@ -429,6 +424,12 @@ func (s *AdminService) Delete(ctx context.Context, id uuid.UUID, reason string) 
 					return apperr.Internal(err)
 				}
 				defer func() { _ = s.Publication.Recompute(ctx, p.EstablishmentID) }()
+				// An independent is alone in her establishment: it goes with her (ADR-028).
+				if s.Auth.isIndependent(ctx, u) {
+					if err := s.closeEstablishment(ctx, p.EstablishmentID, now); err != nil {
+						return err
+					}
+				}
 			}
 		}
 		if err := s.Clients.deleteAccount(ctx, u.ID); err != nil {
@@ -446,8 +447,21 @@ func (s *AdminService) Delete(ctx context.Context, id uuid.UUID, reason string) 
 	return nil
 }
 
-// ResetPassword is limited to MANAGER accounts (RM-07): professionals go
-// through their manager, clients use their codes or create a new account.
+func (s *AdminService) closeEstablishment(ctx context.Context, id uuid.UUID, now time.Time) error {
+	if sub, err := s.Repos.Billing.CurrentSubscription(ctx, id); err == nil {
+		if err := s.Repos.Billing.UpdateSubscription(ctx, sub.ID, map[string]any{"status": models.SubCanceled, "canceled_at": now}); err != nil {
+			return apperr.Internal(err)
+		}
+	}
+	if err := s.Repos.Establishments.Update(ctx, id, map[string]any{"deleted_at": now, "is_hidden": true, "hidden_reason": "deleted"}); err != nil {
+		return apperr.Internal(err)
+	}
+	return nil
+}
+
+// ResetPassword is limited to accounts with no manager above them: MANAGER
+// and independent professionals (RM-07, ADR-028). Other professionals go
+// through their manager.
 func (s *AdminService) ResetPassword(ctx context.Context, id uuid.UUID, reason string) (string, error) {
 	reason, err := reasonRequired(reason)
 	if err != nil {
@@ -457,7 +471,7 @@ func (s *AdminService) ResetPassword(ctx context.Context, id uuid.UUID, reason s
 	if err != nil {
 		return "", err
 	}
-	if u.Role != models.RoleManager {
+	if u.Role != models.RoleManager && !s.Auth.isIndependent(ctx, u) {
 		return "", apperr.Forbidden("manager_accounts_only", "administrators can only reset manager passwords")
 	}
 	return s.Auth.ResetPassword(ctx, u, reason)

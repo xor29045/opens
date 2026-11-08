@@ -56,6 +56,7 @@ type AuthResult struct {
 	Session       *Session
 	User          *models.User
 	RecoveryCodes []string
+	Independent   bool // PROFESSIONAL: true when self-employed
 }
 
 // ---------------------------------------------------------------- registration
@@ -142,7 +143,30 @@ func (s *AuthService) afterRegister(ctx context.Context, u *models.User, codes [
 	if err != nil {
 		return nil, err
 	}
-	return &AuthResult{Session: sess, User: u, RecoveryCodes: codes}, nil
+	return &AuthResult{Session: sess, User: u, RecoveryCodes: codes, Independent: s.isIndependent(ctx, u)}, nil
+}
+
+// isSoloEstablishment reports whether e belongs to an independent professional.
+func (s *AuthService) isSoloEstablishment(ctx context.Context, e *models.Establishment) bool {
+	m, err := s.Repos.Users.ByID(ctx, e.ManagerUserID)
+	return err == nil && m.Role == models.RoleProfessional
+}
+
+// isIndependent reports whether u is a PROFESSIONAL who is the manager of
+// her own establishment (a self-employed account, see ProfileService.RegisterIndependent).
+func (s *AuthService) isIndependent(ctx context.Context, u *models.User) bool {
+	if u.Role != models.RoleProfessional {
+		return false
+	}
+	p, err := s.Repos.Profiles.ByUser(ctx, u.ID)
+	if err != nil {
+		return false
+	}
+	e, err := s.Repos.Establishments.ByID(ctx, p.EstablishmentID)
+	if err != nil {
+		return false
+	}
+	return e.ManagerUserID == u.ID
 }
 
 func mergeValidation(errs ...error) error {
@@ -393,7 +417,7 @@ func (s *AuthService) Login(ctx context.Context, in LoginInput, admin bool) (*Au
 	if err != nil {
 		return nil, err
 	}
-	return &AuthResult{Session: sess, User: u}, nil
+	return &AuthResult{Session: sess, User: u, Independent: s.isIndependent(ctx, u)}, nil
 }
 
 func (s *AuthService) alertNewAdminDevice(ctx context.Context, u *models.User) {
@@ -512,7 +536,7 @@ func (s *AuthService) Refresh(ctx context.Context, raw string) (*AuthResult, err
 		if err != nil {
 			return err
 		}
-		result = &AuthResult{Session: sess, User: u}
+		result = &AuthResult{Session: sess, User: u, Independent: s.isIndependent(ctx, u)}
 		return nil
 	})
 	if err != nil {
@@ -797,6 +821,9 @@ func (s *AuthService) Authenticate(ctx context.Context, token string, mutation b
 			return nil, nil, apperr.Unauthorized("invalid_token")
 		}
 		actor.ProfileID, actor.EstablishmentID = p.ID, p.EstablishmentID
+		if e, err := s.Repos.Establishments.ByID(ctx, p.EstablishmentID); err == nil {
+			actor.Independent = e.ManagerUserID == u.ID
+		}
 	}
 	return actor, u, nil
 }

@@ -11,7 +11,7 @@ import (
 )
 
 func (h *Handler) Plans(c *gin.Context) {
-	p, err := h.Svc.Billing.Plans(c.Request.Context())
+	p, err := h.Svc.Billing.Plans(c.Request.Context(), c.Query("audience") == "independent")
 	if err != nil {
 		fail(c, err)
 		return

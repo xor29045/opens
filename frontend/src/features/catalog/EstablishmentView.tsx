@@ -6,24 +6,27 @@ import { QueryBlock } from '../dashboard/shared';
 import { api } from '../../lib/api/client';
 import ProfileCardView from './ProfileCardView';
 import { contactHref, contactLabels, type PublicEstablishment } from './types';
+import { useT } from '../../i18n/useT';
 
-const dayLabels: Record<string, string> = { mon: 'Lundi', tue: 'Mardi', wed: 'Mercredi', thu: 'Jeudi', fri: 'Vendredi', sat: 'Samedi', sun: 'Dimanche' };
+const dayKeys: Record<string, string> = { mon: 'dayMon', tue: 'dayTue', wed: 'dayWed', thu: 'dayThu', fri: 'dayFri', sat: 'daySat', sun: 'daySun' };
 
 function Hours({ hours }: { hours: Record<string, { open: string; close: string }[]> }) {
+  const t = useT();
   const entries = Object.entries(hours);
-  if (entries.length === 0) return <Text color="fg.muted">Non renseignés.</Text>;
+  if (entries.length === 0) return <Text color="fg.muted">{t('establishment.hoursNotProvided')}</Text>;
   return (
     <Stack gap="1">
-      {Object.keys(dayLabels).map((d) => {
+      {Object.keys(dayKeys).map((d) => {
         const ranges = hours[d];
         if (!ranges) return null;
-        return <Text key={d} fontSize="sm">{dayLabels[d]} : {ranges.map((r) => `${r.open}–${r.close}`).join(', ')}</Text>;
+        return <Text key={d} fontSize="sm">{t(`establishment.${dayKeys[d]}`)} : {ranges.map((r) => `${r.open}–${r.close}`).join(', ')}</Text>;
       })}
     </Stack>
   );
 }
 
 function EstablishmentInner({ est }: { est: PublicEstablishment }) {
+  const t = useT();
   const hours = (est.opening_hours ?? {}) as Record<string, { open: string; close: string }[]>;
   return (
     <Stack gap="6">
@@ -33,12 +36,12 @@ function EstablishmentInner({ est }: { est: PublicEstablishment }) {
         {est.address && <Text fontSize="sm">{est.address}</Text>}
       </Stack>
       <Grid templateColumns={{ base: '1fr', md: '2fr 1fr' }} gap="6">
-        <Section title="Présentation">
-          <Text whiteSpace="pre-line">{est.description || 'Pas de description.'}</Text>
+        <Section title={t('establishment.sectionPresentation')}>
+          <Text whiteSpace="pre-line">{est.description || t('establishment.noDescription')}</Text>
         </Section>
         <Stack gap="6">
-          <Section title="Horaires"><Hours hours={hours} /></Section>
-          <Section title="Contact">
+          <Section title={t('establishment.sectionHours')}><Hours hours={hours} /></Section>
+          <Section title={t('establishment.sectionContact')}>
             <Stack gap="2">
               {est.contacts.map((c) => {
                 const href = contactHref(c.type, c.value);
@@ -53,9 +56,9 @@ function EstablishmentInner({ est }: { est: PublicEstablishment }) {
           </Section>
         </Stack>
       </Grid>
-      <Section title={`Professionnel·les (${est.profiles.length})`}>
+      <Section title={t('establishment.professionalsWithCount', { count: est.profiles.length })}>
         {est.profiles.length === 0 ? (
-          <EmptyState title="Aucun profil publié pour le moment" />
+          <EmptyState title={t('establishment.noProfilesYet')} />
         ) : (
           <Grid templateColumns={{ base: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)', lg: 'repeat(4, 1fr)' }} gap="4">
             {est.profiles.map((c) => <ProfileCardView key={c.slug} card={c} />)}

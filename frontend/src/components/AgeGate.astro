@@ -2,21 +2,24 @@
 // Age gate for visitors (F9, T6.2). Rendered only when the consent cookie is
 // absent; the choice is remembered for one year. This is an access barrier,
 // not an identity check (profiles are created by their house).
+import { translate } from '../i18n/translate';
 const accepted = Astro.cookies.get('os_age_ok')?.value === '1';
+const locale = Astro.locals.locale ?? 'fr';
+const t = (key: string) => translate(locale, key);
 ---
 {!accepted && (
   <div class="os-agegate" id="os-agegate" role="dialog" aria-modal="true" aria-labelledby="agegate-title">
     <div class="os-agegate__panel">
       <span class="os-agegate__badge" aria-hidden="true">18+</span>
-      <h2 id="agegate-title">Contenu réservé aux adultes</h2>
+      <h2 id="agegate-title">{t('agegate.title')}</h2>
       <p>
-        Ce site présente des professionnel·les du travail du sexe. Son accès est réservé aux personnes majeures.
+        {t('agegate.body')}
       </p>
       <div class="os-agegate__actions">
-        <button type="button" class="os-btn os-btn--primary" data-agegate="accept">J’ai 18 ans ou plus — entrer</button>
-        <a class="os-btn os-btn--ghost" href="https://www.google.be" rel="noopener noreferrer">Quitter</a>
+        <button type="button" class="os-btn os-btn--primary" data-agegate="accept">{t('agegate.accept')}</button>
+        <a class="os-btn os-btn--ghost" href="https://www.google.be" rel="noopener noreferrer">{t('agegate.leave')}</a>
       </div>
-      <p class="os-agegate__note">En entrant, tu confirmes être majeur·e et accepter les <a href="/legal/cgu">CGU</a>.</p>
+      <p class="os-agegate__note">{t('agegate.noteBefore')} <a href="/legal/cgu">{t('agegate.cguLabel')}</a>.</p>
     </div>
   </div>
 )}

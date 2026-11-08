@@ -1,12 +1,14 @@
 import type { ReactNode } from 'react';
 import { Badge, Box, Button, Center, Heading, HStack, Spinner, Stack, Text } from '@chakra-ui/react';
+import { useT } from '../i18n/useT';
 
-export function PageLoader({ label = 'Chargement…' }: { label?: string }) {
+export function PageLoader({ label }: { label?: string }) {
+  const t = useT();
   return (
     <Center minH="40vh" role="status" aria-live="polite">
       <HStack>
         <Spinner color="accent.solid" />
-        <Text color="fg.muted">{label}</Text>
+        <Text color="fg.muted">{label ?? t('common.loading')}</Text>
       </HStack>
     </Center>
   );
@@ -22,12 +24,13 @@ export function EmptyState({ title, children }: { title: string; children?: Reac
 }
 
 export function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
+  const t = useT();
   return (
     <Stack role="alert" gap="3" py="8" align="flex-start" borderWidth="1px" borderColor="danger" borderRadius="md" p="4">
       <Text color="danger">{message}</Text>
       {onRetry && (
         <Button size="sm" variant="outline" onClick={onRetry}>
-          Réessayer
+          {t('errors.retry')}
         </Button>
       )}
     </Stack>
@@ -41,18 +44,19 @@ const statusColors: Record<string, string> = {
   PAID: 'green', PARTIAL: 'orange', FAILED: 'red', EXPIRED: 'gray', REFUNDED: 'purple', PENDING_PAYMENT: 'orange',
 };
 
-const statusLabels: Record<string, string> = {
-  PENDING: 'En attente', DRAFT: 'Brouillon',
-  ACTIVE: 'Actif', ARCHIVED: 'Archivé',
-  SUSPENDED: 'Suspendu', DELETED: 'Supprimé', PAST_DUE: 'Impayé (grâce)', CANCELED: 'Résilié',
-  INCOMPLETE: 'Paiement en attente', TRIALING: 'Essai', PAID: 'Payé', PARTIAL: 'Partiel',
-  FAILED: 'Échoué', EXPIRED: 'Expiré', REFUNDED: 'Remboursé',
-};
+// Keys with a translation under `statusLabels.*` (see fr.json and friends);
+// anything else falls back to the raw status code, same as before i18n.
+const knownStatusLabels = new Set([
+  'PENDING', 'DRAFT', 'ACTIVE', 'ARCHIVED', 'SUSPENDED', 'DELETED', 'PAST_DUE', 'CANCELED',
+  'INCOMPLETE', 'TRIALING', 'PAID', 'PARTIAL', 'FAILED', 'EXPIRED', 'REFUNDED',
+]);
 
 export function StatusBadge({ value }: { value: string }) {
+  const t = useT();
+  const label = knownStatusLabels.has(value) ? t(`statusLabels.${value}`) : value;
   return (
     <Badge colorPalette={statusColors[value] ?? 'gray'} variant="subtle" borderRadius="md">
-      {statusLabels[value] ?? value}
+      {label}
     </Badge>
   );
 }

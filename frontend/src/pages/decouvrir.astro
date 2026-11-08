@@ -1,8 +1,10 @@
 ---
 import Public from '../layouts/Public.astro';
 import DeckIsland from '../features/client/DeckIsland.tsx';
+import { translate } from '../i18n/translate';
+const locale = Astro.locals.locale ?? 'fr';
 ---
-<Public title="Découvrir" description="Like ou passe les profils des maisons partenaires, sans créer de compte.">
-  <h1 class="visually-hidden">Découvrir</h1>
+<Public title={translate(locale, 'discover.pageTitle')} description={translate(locale, 'discover.pageDescription')}>
+  <h1 class="visually-hidden">{translate(locale, 'discover.pageTitle')}</h1>
   <DeckIsland client:only="react" />
 </Public>

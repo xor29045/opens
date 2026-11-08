@@ -9,7 +9,7 @@
 # Requires: curl, jq.
 set -euo pipefail
 
-API="${1:-${API_URL:-https://localhost:8443/api/v1}}"
+API="${1:-${API_URL:-https://localhost/api/v1}}"
 
 # ---------------------------------------------------------------- settings
 # Manager (12 characters minimum for every password).
@@ -27,7 +27,7 @@ HOUSE_ADDRESS="12 rue des Martyrs, 75009 Paris"
 # (POST /admin/establishments/{id}/subscription/activate). Leave the password
 # empty to skip the activation. The admin must have changed its bootstrap
 # password once in the admin interface.
-ADMIN_USERNAME="opensex_admin"
+ADMIN_USERNAME="root_admin"
 ADMIN_PASSWORD="hbnFUs57N3Pzk5aar062qF"
 SUBSCRIPTION_DAYS=30
 

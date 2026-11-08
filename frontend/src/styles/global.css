@@ -92,7 +92,21 @@ img {
 }
 
 .os-page {
-  padding: 40px 0 72px;
+  /* Longhands: this class shares its element with .os-container and its side padding. */
+  padding-top: 40px;
+  padding-bottom: 72px;
+}
+
+@media (max-width: 480px) {
+  .os-container {
+    padding-left: max(16px, env(safe-area-inset-left));
+    padding-right: max(16px, env(safe-area-inset-right));
+  }
+
+  .os-page {
+    padding-top: 16px;
+    padding-bottom: 40px;
+  }
 }
 
 .os-section {
@@ -168,6 +182,12 @@ img {
 .os-btn--primary:hover {
   background: var(--os-accent-hover);
 }
+.os-btn--ghost-gerant {
+    border-color: var(--os-accent);
+    color: var(--os-text);
+    background: transparent;
+}
+
 .os-btn--ghost {
   border-color: var(--os-border);
   color: var(--os-text);
