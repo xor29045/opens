@@ -17,8 +17,8 @@
     "searchCloseAriaLabel": "Mbyll kërkimin",
     "searchPlaceholder": "Kërko një qytet ose rreth",
     "searchAriaLabel": "Kërko sipas qytetit ose rrethit",
-    "searchNotFoundTitle": "Nuk ka asnjë rreth përkatës",
-    "searchNotFoundAnnounce": "Nuk ka asnjë rreth që përputhet me kërkimin tënd."
+    "searchNotFoundTitle": "Asnjë qytet apo departament nuk përputhet",
+    "searchNotFoundAnnounce": "Asnjë qytet apo departament nuk përputhet me kërkimin tënd."
   },
   "footer": {
     "tagline": "Profesionistet e shtëpive partnere, pa krijuar llogari.",
@@ -121,7 +121,10 @@
     "filtersButton": "Filtra",
     "clearButton": "Fshi",
     "resetButton": "Rivendos",
-    "applyButton": "Apliko"
+    "applyButton": "Apliko",
+    "communeLabel": "Qyteti",
+    "allCommunes": "Të gjitha qytetet",
+    "profileCount": "{count} profil(e)"
   },
   "favorites": {
     "title": "Të preferuarat e mia",
@@ -255,7 +258,10 @@
       "savedCheckbox": "I kam ruajtur këto kode në një vend të sigurt.",
       "continueButton": "Vazhdo",
       "fileHeader": "Opensex — kode rikuperimi (përdorim i vetëm)"
-    }
+    },
+    "houseManagedNotice": "Kjo llogari menaxhohet nga shtëpia jote: nuk mund të përdorë hapësirën për të pavarurat. Hyr nga faqja e profesionisteve.",
+    "houseManagedGoToSpace": "Shko te hapësira ime",
+    "houseManagedGoToLogin": "Hyrja për profesionistet"
   },
   "account": {
     "pageTitles": {
@@ -516,11 +522,47 @@
     }
   },
   "attributes": {
-    "hair": { "BLONDE": "Bionde", "BROWN": "Kafe", "BLACK": "Zeza", "RED": "Rozhe", "GREY": "Gri", "OTHER": "Tjetër" },
-    "eye": { "BLUE": "Blu", "GREEN": "Jeshile", "BROWN": "Kafe", "HAZEL": "Lajthi", "GREY": "Gri", "BLACK": "Zeza", "OTHER": "Tjetër" },
-    "skin": { "FAIR": "Shumë e çelur", "LIGHT": "E çelur", "MEDIUM": "Mesatare", "OLIVE": "Ulliri", "TAN": "E bronzuar", "BROWN": "Kafe", "DARK": "E errët" },
-    "gender": { "FEMALE": "Femër", "MALE": "Mashkull", "TRANS_WOMAN": "Femër trans", "TRANS_MAN": "Mashkull trans", "NON_BINARY": "Jo-binare" },
-    "bodyType": { "SLIM": "E hollë", "ATHLETIC": "Atletike", "AVERAGE": "Mesatare", "CURVY": "Me forma", "PLUS_SIZE": "E plotë", "MUSCULAR": "E muskuluar" }
+    "hair": {
+      "BLONDE": "Bionde",
+      "BROWN": "Kafe",
+      "BLACK": "Zeza",
+      "RED": "Rozhe",
+      "GREY": "Gri",
+      "OTHER": "Tjetër"
+    },
+    "eye": {
+      "BLUE": "Blu",
+      "GREEN": "Jeshile",
+      "BROWN": "Kafe",
+      "HAZEL": "Lajthi",
+      "GREY": "Gri",
+      "BLACK": "Zeza",
+      "OTHER": "Tjetër"
+    },
+    "skin": {
+      "FAIR": "Shumë e çelur",
+      "LIGHT": "E çelur",
+      "MEDIUM": "Mesatare",
+      "OLIVE": "Ulliri",
+      "TAN": "E bronzuar",
+      "BROWN": "Kafe",
+      "DARK": "E errët"
+    },
+    "gender": {
+      "FEMALE": "Femër",
+      "MALE": "Mashkull",
+      "TRANS_WOMAN": "Femër trans",
+      "TRANS_MAN": "Mashkull trans",
+      "NON_BINARY": "Jo-binare"
+    },
+    "bodyType": {
+      "SLIM": "E hollë",
+      "ATHLETIC": "Atletike",
+      "AVERAGE": "Mesatare",
+      "CURVY": "Me forma",
+      "PLUS_SIZE": "E plotë",
+      "MUSCULAR": "E muskuluar"
+    }
   },
   "profileEditor": {
     "titleManager": "Ndrysho profilin",
@@ -624,7 +666,10 @@
       "passwordLabel": "Fjalëkalimi",
       "passwordPlaceholder": "Minimumi 12 karaktere",
       "createButton": "Krijo aksesin"
-    }
+    },
+    "saveAll": "Ruaj",
+    "unsavedChanges": "Ndryshime të paruajtura",
+    "photosSavedImmediately": "Fotot ruhen sapo shtohen; gjithçka tjetër ruhet me këtë buton."
   },
   "photoManager": {
     "sectionTitle": "Fotot ({count}/12)",
@@ -817,5 +862,20 @@
       "emptyPayments": "Asnjë pagesë.",
       "paymentsCaption": "Pagesat"
     }
+  },
+  "location": {
+    "title": "Vendndodhja",
+    "hint": "Shkruaj qytetin ose kodin postar: departamenti plotësohet automatikisht dhe të bën të dukshme në kërkim.",
+    "cityLabel": "Qyteti",
+    "cityPlaceholder": "P.sh. Colombes ose 92700",
+    "noResult": "Asnjë qytet nuk përputhet.",
+    "pickFromList": "Zgjidh qytetin nga lista.",
+    "departementLabel": "Departamenti",
+    "departementPlaceholder": "Nxjerrë nga qyteti",
+    "addressLabel": "Adresa (opsionale)",
+    "addressPublicLabel": "Shfaq adresën publikisht",
+    "save": "Ruaj",
+    "saved": "Vendndodhja u ruajt.",
+    "hintHouse": "Shkruaj qytetin ose kodin postar: departamenti plotësohet automatikisht. Pasi vendoset, ky qytet zëvendëson atë të shtëpisë në kërkim dhe në profil."
   }
 }

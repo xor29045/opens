@@ -94,7 +94,16 @@ type PublicProfile struct {
 	Categories      []PublicCategory       `json:"categories"`
 	Contacts        []PublicContact        `json:"contacts"`
 	Establishment   PublicEstablishmentRef `json:"establishment"`
-	Published       bool                   `json:"published"`
+	// City and public address of the professional (her own, else her
+	// independent establishment's); nil when unknown.
+	Location  *PublicLocation `json:"location"`
+	Published bool            `json:"published"`
+}
+
+type PublicLocation struct {
+	Commune    string  `json:"commune"`
+	PostalCode string  `json:"postal_code"`
+	Address    *string `json:"address"`
 }
 
 func place(slug, name *string) *PublicPlace {
@@ -212,10 +221,34 @@ func (s *CatalogService) build(ctx context.Context, p *models.Profile, mode view
 	if p.UserID != nil && *p.UserID == e.ManagerUserID {
 		ref.Independent, ref.DisplayName = true, ""
 	}
+	communeID, address, addressPublic := e.CommuneID, e.Address, e.AddressPublic
+	if p.CityID != nil {
+		regs, err := s.Repos.Taxonomy.RegionsByIDs(ctx, compactIDs(p.CityID, p.RegionID))
+		if err != nil {
+			return nil, apperr.Internal(err)
+		}
+		ref.City, ref.Region = nil, nil
+		if r, ok := regs[*p.CityID]; ok {
+			ref.City = &PublicPlace{Slug: r.Slug, Name: r.Name}
+		}
+		if p.RegionID != nil {
+			if r, ok := regs[*p.RegionID]; ok {
+				ref.Region = &PublicPlace{Slug: r.Slug, Name: r.Name}
+			}
+		}
+		communeID, address, addressPublic = p.CommuneID, p.Address, p.AddressPublic
+	} else if !ref.Independent {
+		// A house's address belongs to its own page, not to each profile.
+		communeID, address, addressPublic = nil, nil, false
+	}
+	location, err := s.publicLocation(ctx, communeID, address, addressPublic)
+	if err != nil {
+		return nil, err
+	}
 	out := &PublicProfile{ID: p.ID, Slug: p.Slug, DisplayName: p.DisplayName, Headline: p.Headline, Description: p.Description,
 		Age: p.Age, HeightCm: p.HeightCm, WeightKg: p.WeightKg, HairColor: p.HairColor,
 		EyeColor: p.EyeColor, BodyType: p.BodyType, Languages: []string(p.Languages), ExtraAttributes: p.ExtraAttributes,
-		PriceFromCents: p.PriceFromCents, Establishment: *ref, Published: p.IsPublished,
+		PriceFromCents: p.PriceFromCents, Establishment: *ref, Location: location, Published: p.IsPublished,
 		Photos: []PublicPhoto{}, Rates: []PublicRate{}, Categories: []PublicCategory{}, Contacts: []PublicContact{}}
 	if out.Languages == nil {
 		out.Languages = []string{}
@@ -251,6 +284,24 @@ func (s *CatalogService) build(ctx context.Context, p *models.Profile, mode view
 		generic[i] = genericContact{c.Type, c.Value, c.Visibility, false}
 	}
 	out.Contacts = s.filterContacts(ctx, generic, p.ID, mode)
+	return out, nil
+}
+
+func (s *CatalogService) publicLocation(ctx context.Context, communeID *uuid.UUID, address *string, public bool) (*PublicLocation, error) {
+	if communeID == nil {
+		return nil, nil
+	}
+	cm, err := s.Repos.Taxonomy.CommuneByID(ctx, *communeID)
+	if database.IsNotFound(err) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, apperr.Internal(err)
+	}
+	out := &PublicLocation{Commune: cm.Name, PostalCode: cm.PostalCode}
+	if public {
+		out.Address = address
+	}
 	return out, nil
 }
 
@@ -360,6 +411,16 @@ func (s *CatalogService) Regions(ctx context.Context) ([]models.Region, error) {
 		return nil, apperr.Internal(err)
 	}
 	return r, nil
+}
+
+// LocationCounts is the number of published profiles per département and
+// per commune, shown next to the location filters.
+func (s *CatalogService) LocationCounts(ctx context.Context) ([]repositories.DepartementCount, []repositories.CommuneCount, error) {
+	deps, communes, err := s.Repos.Catalog.LocationCounts(ctx)
+	if err != nil {
+		return nil, nil, apperr.Internal(err)
+	}
+	return deps, communes, nil
 }
 
 func (s *CatalogService) Categories(ctx context.Context) ([]models.Category, error) {

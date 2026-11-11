@@ -109,10 +109,8 @@ function Form({ base, independent, est, regions, onSaved }: { base: string; inde
             </Grid>
           </Section>
 
-          <Section title={t('manager.establishmentForm.locationTitle')}>
-            {independent && (
-              <Text fontSize="sm" color="fg.muted" mb="3">{t('manager.establishmentForm.locationHintIndependent')}</Text>
-            )}
+          {/* An independent sets her city on her profile page (LocationCard). */}
+          {!independent && <Section title={t('manager.establishmentForm.locationTitle')}>
             <Grid templateColumns={{ base: '1fr', md: '1fr 1fr 1fr' }} gap="4">
               <Field.Root>
                 <Field.Label>{t('manager.establishmentForm.regionLabel')}</Field.Label>
@@ -138,7 +136,7 @@ function Form({ base, independent, est, regions, onSaved }: { base: string; inde
               <Checkbox.Control />
               <Checkbox.Label>{t('manager.establishmentForm.addressPublicLabel')}</Checkbox.Label>
             </Checkbox.Root>
-          </Section>
+          </Section>}
 
           {/* An independent writes her presentation and contacts on her profile. */}
           {!independent && <Section title={t('manager.establishmentForm.presentationTitle')}>

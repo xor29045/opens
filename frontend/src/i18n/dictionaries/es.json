@@ -17,8 +17,8 @@
     "searchCloseAriaLabel": "Cerrar la búsqueda",
     "searchPlaceholder": "Buscar una ciudad o provincia",
     "searchAriaLabel": "Buscar por ciudad o provincia",
-    "searchNotFoundTitle": "Ninguna provincia coincide",
-    "searchNotFoundAnnounce": "Ninguna provincia coincide con tu búsqueda."
+    "searchNotFoundTitle": "Ninguna ciudad ni departamento coincide",
+    "searchNotFoundAnnounce": "Ninguna ciudad ni departamento coincide con tu búsqueda."
   },
   "footer": {
     "tagline": "Los profesionales de las casas asociadas, sin necesidad de crear una cuenta.",
@@ -121,7 +121,10 @@
     "filtersButton": "Filtros",
     "clearButton": "Borrar",
     "resetButton": "Restablecer",
-    "applyButton": "Aplicar"
+    "applyButton": "Aplicar",
+    "communeLabel": "Ciudad",
+    "allCommunes": "Todas las ciudades",
+    "profileCount": "{count} perfil(es)"
   },
   "favorites": {
     "title": "Mis favoritos",
@@ -255,7 +258,10 @@
       "savedCheckbox": "He guardado estos códigos en un lugar seguro.",
       "continueButton": "Continuar",
       "fileHeader": "Opensex — códigos de recuperación (uso único)"
-    }
+    },
+    "houseManagedNotice": "Esta cuenta la gestiona tu casa: no puede usar el espacio de independientes. Inicia sesión desde la página de profesionales.",
+    "houseManagedGoToSpace": "Ir a mi espacio",
+    "houseManagedGoToLogin": "Acceso profesional"
   },
   "account": {
     "pageTitles": {
@@ -516,11 +522,47 @@
     }
   },
   "attributes": {
-    "hair": { "BLONDE": "Rubio", "BROWN": "Castaño", "BLACK": "Negro", "RED": "Pelirrojo", "GREY": "Gris", "OTHER": "Otro" },
-    "eye": { "BLUE": "Azules", "GREEN": "Verdes", "BROWN": "Marrones", "HAZEL": "Avellana", "GREY": "Grises", "BLACK": "Negros", "OTHER": "Otro" },
-    "skin": { "FAIR": "Muy clara", "LIGHT": "Clara", "MEDIUM": "Media", "OLIVE": "Oliva", "TAN": "Morena", "BROWN": "Marrón", "DARK": "Negra" },
-    "gender": { "FEMALE": "Mujer", "MALE": "Hombre", "TRANS_WOMAN": "Mujer trans", "TRANS_MAN": "Hombre trans", "NON_BINARY": "No binario" },
-    "bodyType": { "SLIM": "Delgada", "ATHLETIC": "Atlética", "AVERAGE": "Media", "CURVY": "Curvy", "PLUS_SIZE": "Talla grande", "MUSCULAR": "Musculosa" }
+    "hair": {
+      "BLONDE": "Rubio",
+      "BROWN": "Castaño",
+      "BLACK": "Negro",
+      "RED": "Pelirrojo",
+      "GREY": "Gris",
+      "OTHER": "Otro"
+    },
+    "eye": {
+      "BLUE": "Azules",
+      "GREEN": "Verdes",
+      "BROWN": "Marrones",
+      "HAZEL": "Avellana",
+      "GREY": "Grises",
+      "BLACK": "Negros",
+      "OTHER": "Otro"
+    },
+    "skin": {
+      "FAIR": "Muy clara",
+      "LIGHT": "Clara",
+      "MEDIUM": "Media",
+      "OLIVE": "Oliva",
+      "TAN": "Morena",
+      "BROWN": "Marrón",
+      "DARK": "Negra"
+    },
+    "gender": {
+      "FEMALE": "Mujer",
+      "MALE": "Hombre",
+      "TRANS_WOMAN": "Mujer trans",
+      "TRANS_MAN": "Hombre trans",
+      "NON_BINARY": "No binario"
+    },
+    "bodyType": {
+      "SLIM": "Delgada",
+      "ATHLETIC": "Atlética",
+      "AVERAGE": "Media",
+      "CURVY": "Curvy",
+      "PLUS_SIZE": "Talla grande",
+      "MUSCULAR": "Musculosa"
+    }
   },
   "profileEditor": {
     "titleManager": "Editar el perfil",
@@ -624,7 +666,10 @@
       "passwordLabel": "Contraseña",
       "passwordPlaceholder": "12 caracteres como mínimo",
       "createButton": "Crear los accesos"
-    }
+    },
+    "saveAll": "Guardar",
+    "unsavedChanges": "Cambios sin guardar",
+    "photosSavedImmediately": "Las fotos se guardan al añadirlas; todo lo demás se guarda con este botón."
   },
   "photoManager": {
     "sectionTitle": "Fotos ({count}/12)",
@@ -817,5 +862,20 @@
       "emptyPayments": "Ningún pago.",
       "paymentsCaption": "Pagos"
     }
+  },
+  "location": {
+    "title": "Ubicación",
+    "hint": "Escribe tu ciudad o código postal: tu departamento se rellena automáticamente y te hace visible en la búsqueda.",
+    "cityLabel": "Ciudad",
+    "cityPlaceholder": "Ej. Colombes o 92700",
+    "noResult": "Ninguna ciudad coincide.",
+    "pickFromList": "Elige tu ciudad de la lista.",
+    "departementLabel": "Departamento",
+    "departementPlaceholder": "Deducido de la ciudad",
+    "addressLabel": "Dirección (opcional)",
+    "addressPublicLabel": "Mostrar la dirección públicamente",
+    "save": "Guardar",
+    "saved": "Ubicación guardada.",
+    "hintHouse": "Escribe la ciudad o el código postal: el departamento se rellena automáticamente. Una vez indicada, esta ciudad sustituye a la de la casa en la búsqueda y en el perfil."
   }
 }

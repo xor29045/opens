@@ -142,6 +142,52 @@ func NewRegion(r models.Region) Region {
 	return Region{ID: r.ID, Slug: r.Slug, Name: r.Name, Kind: r.Kind, ParentID: r.ParentID, IsActive: r.IsActive}
 }
 
+// Commune is a French city for one postal code, with the département it
+// belongs to (and that département's région).
+type Commune struct {
+	ID          uuid.UUID `json:"id"`
+	Name        string    `json:"name"`
+	PostalCode  string    `json:"postal_code"`
+	InseeCode   string    `json:"insee_code"`
+	Departement *Region   `json:"departement,omitempty"`
+	Region      *Region   `json:"region,omitempty"`
+}
+
+func NewCommuneView(v services.CommuneView) Commune {
+	out := newCommune(v.Commune)
+	d := NewRegion(v.Departement)
+	out.Departement = &d
+	if v.Region != nil {
+		r := NewRegion(*v.Region)
+		out.Region = &r
+	}
+	return out
+}
+
+func newCommune(c models.Commune) Commune {
+	return Commune{ID: c.ID, Name: c.Name, PostalCode: c.PostalCode, InseeCode: c.InseeCode}
+}
+
+type DepartementCount struct {
+	Slug  string `json:"slug"`
+	Count int64  `json:"count"`
+}
+
+type CommuneCount struct {
+	InseeCode       string `json:"insee_code"`
+	Name            string `json:"name"`
+	DepartementSlug string `json:"departement_slug"`
+	Count           int64  `json:"count"`
+}
+
+func NewDepartementCount(d repositories.DepartementCount) DepartementCount {
+	return DepartementCount{Slug: d.Slug, Count: d.Count}
+}
+
+func NewCommuneCount(c repositories.CommuneCount) CommuneCount {
+	return CommuneCount{InseeCode: c.InseeCode, Name: c.Name, DepartementSlug: c.DepartementSlug, Count: c.Count}
+}
+
 type Category struct {
 	ID          uuid.UUID  `json:"id"`
 	Slug        string     `json:"slug"`
@@ -184,6 +230,7 @@ type Establishment struct {
 	OpeningHours  models.JSON `json:"opening_hours"`
 	Region        *Region     `json:"region"`
 	City          *Region     `json:"city"`
+	Commune       *Commune    `json:"commune"`
 	Address       *string     `json:"address"`
 	AddressPublic bool        `json:"address_public"`
 	IsHidden      bool        `json:"is_hidden"`
@@ -205,6 +252,10 @@ func NewEstablishment(d *services.EstablishmentDetail) Establishment {
 	if d.City != nil {
 		r := NewRegion(*d.City)
 		out.City = &r
+	}
+	if d.Commune != nil {
+		cm := newCommune(*d.Commune)
+		out.Commune = &cm
 	}
 	return out
 }
@@ -279,10 +330,38 @@ type Profile struct {
 	Rates           []Rate           `json:"rates"`
 	Categories      []Category       `json:"categories"`
 	Establishment   EstablishmentRef `json:"establishment"`
+	Location        ProfileLocation  `json:"location"`
 	LinkedAccount   *LinkedAccount   `json:"linked_account,omitempty"`
 	LastEdit        LastEdit         `json:"last_edit"`
 	Publication     Publication      `json:"publication"`
 	CreatedAt       time.Time        `json:"created_at"`
+}
+
+// ProfileLocation is the own location of a house's professional; all nil
+// when she follows her house.
+type ProfileLocation struct {
+	Commune       *Commune `json:"commune"`
+	Departement   *Region  `json:"departement"`
+	Region        *Region  `json:"region"`
+	Address       *string  `json:"address"`
+	AddressPublic bool     `json:"address_public"`
+}
+
+func newProfileLocation(d *services.ProfileDetail) ProfileLocation {
+	out := ProfileLocation{Address: d.Profile.Address, AddressPublic: d.Profile.AddressPublic}
+	if d.Commune != nil {
+		c := newCommune(*d.Commune)
+		out.Commune = &c
+	}
+	if d.Departement != nil {
+		r := NewRegion(*d.Departement)
+		out.Departement = &r
+	}
+	if d.Region != nil {
+		r := NewRegion(*d.Region)
+		out.Region = &r
+	}
+	return out
 }
 
 func langs(a models.StringArray) []string {
@@ -303,6 +382,7 @@ func NewProfile(d *services.ProfileDetail, manager bool, now time.Time) Profile 
 		Establishment: EstablishmentRef{ID: d.Establishment.ID, Slug: d.Establishment.Slug, DisplayName: d.Establishment.DisplayName},
 		LastEdit:      LastEdit{At: p.UpdatedAt},
 		Publication:   Publication{Published: p.IsPublished, PublishedAt: p.PublishedAt, Reasons: d.Reasons},
+		Location:      newProfileLocation(d),
 		CreatedAt:     p.CreatedAt}
 	if manager {
 		if d.LinkedUser != nil {

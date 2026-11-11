@@ -222,6 +222,11 @@ func Slugify(s string) string {
 
 func IsSlug(s string) bool { return len(s) <= 100 && slugRe.MatchString(s) }
 
+// IsInseeCode reports whether s is a French commune code (Corsica: 2A/2B).
+func IsInseeCode(s string) bool { return inseeRe.MatchString(s) }
+
+var inseeRe = regexp.MustCompile(`^(?:[0-9]{2}|2[AB])[0-9]{3}$`)
+
 // ISO 639-1 codes accepted for profile languages.
 var Languages = []string{"fr", "nl", "de", "en", "es", "it", "pt", "ro", "bg", "pl", "ru", "uk", "ar", "tr", "hu", "cs", "sk", "el", "sq", "zh", "th", "vi", "ja", "ko", "hi"}
 

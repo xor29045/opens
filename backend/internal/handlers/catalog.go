@@ -48,7 +48,7 @@ func upper(in []string) []string {
 func (h *Handler) SearchProfiles(c *gin.Context) {
 	var errs apperr.Collector
 	f := repositories.CatalogFilter{
-		Region: c.Query("region"), City: c.Query("city"), Establishment: c.Query("establishment"),
+		Region: c.Query("region"), City: c.Query("city"), Commune: c.Query("commune"), Establishment: c.Query("establishment"),
 		Categories:    multi(c, "categories"),
 		PriceMinCents: int64(intQuery(c, "price_min", &errs)) * 100, PriceMaxCents: int64(intQuery(c, "price_max", &errs)) * 100,
 		HeightMin: intQuery(c, "height_min", &errs), HeightMax: intQuery(c, "height_max", &errs),
@@ -61,6 +61,9 @@ func (h *Handler) SearchProfiles(c *gin.Context) {
 		if v != "" && !validators.IsSlug(v) {
 			errs.Add(name, "invalid_slug")
 		}
+	}
+	if f.Commune != "" && !validators.IsInseeCode(f.Commune) {
+		errs.Add("commune", "invalid_commune")
 	}
 	for _, v := range f.Categories {
 		if !validators.IsSlug(v) {
@@ -117,6 +120,25 @@ func (h *Handler) Regions(c *gin.Context) {
 		return
 	}
 	ok(c, gin.H{"items": dto.MapSlice(r, dto.NewRegion)})
+}
+
+func (h *Handler) Locations(c *gin.Context) {
+	deps, communes, err := h.Svc.Catalog.LocationCounts(c.Request.Context())
+	if err != nil {
+		fail(c, err)
+		return
+	}
+	c.Header("Cache-Control", "public, max-age=300")
+	ok(c, gin.H{"departements": dto.MapSlice(deps, dto.NewDepartementCount), "communes": dto.MapSlice(communes, dto.NewCommuneCount)})
+}
+
+func (h *Handler) Communes(c *gin.Context) {
+	r, err := h.Svc.Catalog.SearchCommunes(c.Request.Context(), c.Query("q"))
+	if err != nil {
+		fail(c, err)
+		return
+	}
+	ok(c, gin.H{"items": dto.MapSlice(r, dto.NewCommuneView)})
 }
 
 func (h *Handler) Categories(c *gin.Context) {

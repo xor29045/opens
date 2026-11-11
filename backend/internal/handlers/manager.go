@@ -34,6 +34,20 @@ func (h *Handler) UpdateEstablishment(c *gin.Context) {
 	ok(c, dto.NewEstablishment(d))
 }
 
+func (h *Handler) UpdateEstablishmentLocation(c *gin.Context) {
+	var req dto.LocationRequest
+	if !h.bind(c, &req) {
+		return
+	}
+	d, err := h.Svc.Establishments.UpdateLocation(c.Request.Context(), actor(c), services.LocationInput{
+		CommuneID: req.CommuneID, Address: req.Address, AddressPublic: req.AddressPublic})
+	if err != nil {
+		fail(c, err)
+		return
+	}
+	ok(c, dto.NewEstablishment(d))
+}
+
 func (h *Handler) ReplaceEstablishmentContacts(c *gin.Context) {
 	var req dto.ContactsRequest
 	if !h.bind(c, &req) {

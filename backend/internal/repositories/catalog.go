@@ -15,6 +15,7 @@ type CatalogRepo struct{ base }
 type CatalogFilter struct {
 	Region        string
 	City          string
+	Commune       string // INSEE code: every postal code of the commune
 	Establishment string
 	Categories    []string
 	PriceMinCents int64
@@ -65,10 +66,16 @@ var catalogSorts = map[string]string{
 func (r *CatalogRepo) published(ctx context.Context) *gorm.DB {
 	return r.db(ctx).Table("professional_profiles p").
 		Joins("JOIN establishments e ON e.id = p.establishment_id").
-		Joins("LEFT JOIN regions c ON c.id = e.city_id").
-		Joins("LEFT JOIN regions rg ON rg.id = e.region_id").
+		// A professional's own location, when set, replaces her house's.
+		Joins("LEFT JOIN regions c ON c.id = COALESCE(p.city_id, e.city_id)").
+		Joins("LEFT JOIN regions rg ON rg.id = COALESCE(p.region_id, e.region_id)").
+		Joins("LEFT JOIN communes cm ON cm.id = " + effectiveCommuneSQL).
 		Where("p.is_published AND p.deleted_at IS NULL")
 }
+
+// The commune follows the same rule as the département: the profile's own
+// location when she set one, else her establishment's.
+const effectiveCommuneSQL = `CASE WHEN p.city_id IS NOT NULL THEN p.commune_id ELSE e.commune_id END`
 
 // An independent has no house to show: her establishment stays out of public cards (ADR-028).
 const (
@@ -88,6 +95,9 @@ func applyFilters(q *gorm.DB, f CatalogFilter) *gorm.DB {
 	}
 	if f.City != "" {
 		q = q.Where("c.slug = ?", f.City)
+	}
+	if f.Commune != "" {
+		q = q.Where("cm.insee_code = ?", f.Commune)
 	}
 	if f.Establishment != "" {
 		q = q.Where("e.slug = ?", f.Establishment)
@@ -158,6 +168,32 @@ func (r *CatalogRepo) PublishedOfEstablishment(ctx context.Context, establishmen
 }
 
 // CategoriesOf returns the category names of several profiles.
+type DepartementCount struct {
+	Slug  string
+	Count int64
+}
+
+type CommuneCount struct {
+	InseeCode       string
+	Name            string
+	DepartementSlug string
+	Count           int64
+}
+
+// LocationCounts counts published profiles per département and per commune,
+// with the location used by the search filters.
+func (r *CatalogRepo) LocationCounts(ctx context.Context) ([]DepartementCount, []CommuneCount, error) {
+	var deps []DepartementCount
+	if err := r.published(ctx).Select("c.slug AS slug, count(*) AS count").Where("c.slug IS NOT NULL").
+		Group("c.slug").Scan(&deps).Error; err != nil {
+		return nil, nil, err
+	}
+	var communes []CommuneCount
+	err := r.published(ctx).Select("cm.insee_code, cm.name, c.slug AS departement_slug, count(*) AS count").
+		Where("cm.id IS NOT NULL AND c.slug IS NOT NULL").Group("cm.insee_code, cm.name, c.slug").Order("cm.name").Scan(&communes).Error
+	return deps, communes, err
+}
+
 func (r *CatalogRepo) CategoriesOf(ctx context.Context, ids []uuid.UUID) (map[uuid.UUID][]models.Category, error) {
 	out := map[uuid.UUID][]models.Category{}
 	if len(ids) == 0 {

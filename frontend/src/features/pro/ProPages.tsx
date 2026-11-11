@@ -50,7 +50,7 @@ function PreviewInner() {
       {q.data && (
         <Stack gap="4">
           <Text fontSize="sm" color="fg.muted">{t('pro.previewNote')}</Text>
-          <ProfileInner profile={q.data} />
+          <ProfileInner profile={q.data} preview />
         </Stack>
       )}
     </QueryBlock>

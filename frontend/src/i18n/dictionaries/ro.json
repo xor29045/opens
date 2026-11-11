@@ -17,8 +17,8 @@
     "searchCloseAriaLabel": "Închide căutarea",
     "searchPlaceholder": "Caută un oraș sau un județ",
     "searchAriaLabel": "Caută după oraș sau județ",
-    "searchNotFoundTitle": "Niciun județ nu corespunde",
-    "searchNotFoundAnnounce": "Niciun județ nu corespunde căutării tale."
+    "searchNotFoundTitle": "Niciun oraș sau departament nu corespunde",
+    "searchNotFoundAnnounce": "Niciun oraș sau departament nu corespunde căutării tale."
   },
   "footer": {
     "tagline": "Profesionistele din casele partenere, fără cont de creat.",
@@ -121,7 +121,10 @@
     "filtersButton": "Filtre",
     "clearButton": "Șterge",
     "resetButton": "Resetează",
-    "applyButton": "Aplică"
+    "applyButton": "Aplică",
+    "communeLabel": "Oraș",
+    "allCommunes": "Toate orașele",
+    "profileCount": "{count} profil(e)"
   },
   "favorites": {
     "title": "Favoritele mele",
@@ -255,7 +258,10 @@
       "savedCheckbox": "Am salvat aceste coduri într-un loc sigur.",
       "continueButton": "Continuă",
       "fileHeader": "Opensex — coduri de recuperare (utilizare unică)"
-    }
+    },
+    "houseManagedNotice": "Acest cont este gestionat de casa ta: nu poate folosi spațiul pentru independente. Conectează-te din pagina profesionistelor.",
+    "houseManagedGoToSpace": "Mergi la spațiul meu",
+    "houseManagedGoToLogin": "Conectare profesioniste"
   },
   "account": {
     "pageTitles": {
@@ -516,11 +522,47 @@
     }
   },
   "attributes": {
-    "hair": { "BLONDE": "Blond", "BROWN": "Șaten", "BLACK": "Negru", "RED": "Roșcat", "GREY": "Gri", "OTHER": "Altul" },
-    "eye": { "BLUE": "Albaștri", "GREEN": "Verzi", "BROWN": "Căprui", "HAZEL": "Alună", "GREY": "Gri", "BLACK": "Negri", "OTHER": "Alții" },
-    "skin": { "FAIR": "Foarte deschisă", "LIGHT": "Deschisă", "MEDIUM": "Medie", "OLIVE": "Olive", "TAN": "Bronzată", "BROWN": "Brună", "DARK": "Neagră" },
-    "gender": { "FEMALE": "Femeie", "MALE": "Bărbat", "TRANS_WOMAN": "Femeie trans", "TRANS_MAN": "Bărbat trans", "NON_BINARY": "Non-binar" },
-    "bodyType": { "SLIM": "Zveltă", "ATHLETIC": "Atletică", "AVERAGE": "Medie", "CURVY": "Cu forme", "PLUS_SIZE": "Plinuță", "MUSCULAR": "Musculoasă" }
+    "hair": {
+      "BLONDE": "Blond",
+      "BROWN": "Șaten",
+      "BLACK": "Negru",
+      "RED": "Roșcat",
+      "GREY": "Gri",
+      "OTHER": "Altul"
+    },
+    "eye": {
+      "BLUE": "Albaștri",
+      "GREEN": "Verzi",
+      "BROWN": "Căprui",
+      "HAZEL": "Alună",
+      "GREY": "Gri",
+      "BLACK": "Negri",
+      "OTHER": "Alții"
+    },
+    "skin": {
+      "FAIR": "Foarte deschisă",
+      "LIGHT": "Deschisă",
+      "MEDIUM": "Medie",
+      "OLIVE": "Olive",
+      "TAN": "Bronzată",
+      "BROWN": "Brună",
+      "DARK": "Neagră"
+    },
+    "gender": {
+      "FEMALE": "Femeie",
+      "MALE": "Bărbat",
+      "TRANS_WOMAN": "Femeie trans",
+      "TRANS_MAN": "Bărbat trans",
+      "NON_BINARY": "Non-binar"
+    },
+    "bodyType": {
+      "SLIM": "Zveltă",
+      "ATHLETIC": "Atletică",
+      "AVERAGE": "Medie",
+      "CURVY": "Cu forme",
+      "PLUS_SIZE": "Plinuță",
+      "MUSCULAR": "Musculoasă"
+    }
   },
   "profileEditor": {
     "titleManager": "Modifică profilul",
@@ -624,7 +666,10 @@
       "passwordLabel": "Parolă",
       "passwordPlaceholder": "Minimum 12 caractere",
       "createButton": "Creează accesul"
-    }
+    },
+    "saveAll": "Salvează",
+    "unsavedChanges": "Modificări nesalvate",
+    "photosSavedImmediately": "Fotografiile se salvează imediat ce sunt adăugate; restul se salvează cu acest buton."
   },
   "photoManager": {
     "sectionTitle": "Fotografii ({count}/12)",
@@ -817,5 +862,20 @@
       "emptyPayments": "Nicio plată.",
       "paymentsCaption": "Plăți"
     }
+  },
+  "location": {
+    "title": "Locație",
+    "hint": "Scrie orașul sau codul poștal: departamentul se completează automat și te face vizibilă în căutare.",
+    "cityLabel": "Oraș",
+    "cityPlaceholder": "Ex. Colombes sau 92700",
+    "noResult": "Niciun oraș nu corespunde.",
+    "pickFromList": "Alege orașul din listă.",
+    "departementLabel": "Departament",
+    "departementPlaceholder": "Dedus din oraș",
+    "addressLabel": "Adresă (opțional)",
+    "addressPublicLabel": "Afișează adresa public",
+    "save": "Salvează",
+    "saved": "Locație salvată.",
+    "hintHouse": "Scrie orașul sau codul poștal: departamentul se completează automat. Odată setat, acest oraș îl înlocuiește pe cel al casei în căutare și pe profil."
   }
 }

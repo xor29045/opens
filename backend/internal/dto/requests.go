@@ -22,6 +22,8 @@ type RegisterIndependentRequest struct {
 type LoginRequest struct {
 	Username string `json:"username"`
 	Password string `json:"password"`
+	// Space is the login page used; "independent" refuses accounts run by a house.
+	Space string `json:"space"`
 }
 
 type ChangePasswordRequest struct {
@@ -63,6 +65,12 @@ type EstablishmentRequest struct {
 	CityID        *uuid.UUID      `json:"city_id"`
 	Address       *string         `json:"address"`
 	AddressPublic bool            `json:"address_public"`
+}
+
+type LocationRequest struct {
+	CommuneID     *uuid.UUID `json:"commune_id"`
+	Address       *string    `json:"address"`
+	AddressPublic bool       `json:"address_public"`
 }
 
 type ProfileRequest struct {
@@ -153,6 +161,7 @@ type DiscoverRequest struct {
 // fields do not filter. Prices are in euros.
 type DiscoverFilters struct {
 	City       string   `json:"city"`
+	Commune    string   `json:"commune"` // INSEE code
 	HairColors []string `json:"hair_color"`
 	EyeColors  []string `json:"eye_color"`
 	SkinTones  []string `json:"skin_tone"`

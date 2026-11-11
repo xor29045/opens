@@ -70,7 +70,7 @@ func (h *Handler) login(c *gin.Context, admin bool) {
 	if !h.bind(c, &req) {
 		return
 	}
-	res, err := h.Svc.Auth.Login(c.Request.Context(), services.LoginInput{Username: req.Username, Password: req.Password}, admin)
+	res, err := h.Svc.Auth.Login(c.Request.Context(), services.LoginInput{Username: req.Username, Password: req.Password, Space: req.Space}, admin)
 	if err != nil {
 		fail(c, err)
 		return

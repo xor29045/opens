@@ -17,8 +17,8 @@
     "searchCloseAriaLabel": "Fermer la recherche",
     "searchPlaceholder": "Rechercher une ville ou un département",
     "searchAriaLabel": "Rechercher par ville ou département",
-    "searchNotFoundTitle": "Aucun département ne correspond",
-    "searchNotFoundAnnounce": "Aucun département ne correspond à ta recherche."
+    "searchNotFoundTitle": "Aucune ville ni aucun département ne correspond",
+    "searchNotFoundAnnounce": "Aucune ville ni aucun département ne correspond à ta recherche."
   },
   "footer": {
     "tagline": "Les professionnel·les des maisons partenaires, sans compte à créer.",
@@ -121,7 +121,10 @@
     "filtersButton": "Filtres",
     "clearButton": "Effacer",
     "resetButton": "Réinitialiser",
-    "applyButton": "Appliquer"
+    "applyButton": "Appliquer",
+    "communeLabel": "Ville",
+    "allCommunes": "Toutes les villes",
+    "profileCount": "{count} profil(s)"
   },
   "favorites": {
     "title": "Mes favoris",
@@ -255,7 +258,10 @@
       "savedCheckbox": "J’ai enregistré ces codes en lieu sûr.",
       "continueButton": "Continuer",
       "fileHeader": "Opensex — codes de récupération (usage unique)"
-    }
+    },
+    "houseManagedNotice": "Ce compte est géré par ta maison : il ne peut pas utiliser l’espace indépendante. Connecte-toi depuis la page des professionnelles.",
+    "houseManagedGoToSpace": "Aller à mon espace",
+    "houseManagedGoToLogin": "Connexion professionnelle"
   },
   "account": {
     "pageTitles": {
@@ -516,11 +522,47 @@
     }
   },
   "attributes": {
-    "hair": { "BLONDE": "Blonds", "BROWN": "Châtains", "BLACK": "Noirs", "RED": "Roux", "GREY": "Gris", "OTHER": "Autre" },
-    "eye": { "BLUE": "Bleus", "GREEN": "Verts", "BROWN": "Marron", "HAZEL": "Noisette", "GREY": "Gris", "BLACK": "Noirs", "OTHER": "Autre" },
-    "skin": { "FAIR": "Très claire", "LIGHT": "Claire", "MEDIUM": "Moyenne", "OLIVE": "Olive", "TAN": "Mate", "BROWN": "Brune", "DARK": "Noire" },
-    "gender": { "FEMALE": "Femme", "MALE": "Homme", "TRANS_WOMAN": "Femme trans", "TRANS_MAN": "Homme trans", "NON_BINARY": "Non binaire" },
-    "bodyType": { "SLIM": "Mince", "ATHLETIC": "Sportive", "AVERAGE": "Moyenne", "CURVY": "Pulpeuse", "PLUS_SIZE": "Ronde", "MUSCULAR": "Musclée" }
+    "hair": {
+      "BLONDE": "Blonds",
+      "BROWN": "Châtains",
+      "BLACK": "Noirs",
+      "RED": "Roux",
+      "GREY": "Gris",
+      "OTHER": "Autre"
+    },
+    "eye": {
+      "BLUE": "Bleus",
+      "GREEN": "Verts",
+      "BROWN": "Marron",
+      "HAZEL": "Noisette",
+      "GREY": "Gris",
+      "BLACK": "Noirs",
+      "OTHER": "Autre"
+    },
+    "skin": {
+      "FAIR": "Très claire",
+      "LIGHT": "Claire",
+      "MEDIUM": "Moyenne",
+      "OLIVE": "Olive",
+      "TAN": "Mate",
+      "BROWN": "Brune",
+      "DARK": "Noire"
+    },
+    "gender": {
+      "FEMALE": "Femme",
+      "MALE": "Homme",
+      "TRANS_WOMAN": "Femme trans",
+      "TRANS_MAN": "Homme trans",
+      "NON_BINARY": "Non binaire"
+    },
+    "bodyType": {
+      "SLIM": "Mince",
+      "ATHLETIC": "Sportive",
+      "AVERAGE": "Moyenne",
+      "CURVY": "Pulpeuse",
+      "PLUS_SIZE": "Ronde",
+      "MUSCULAR": "Musclée"
+    }
   },
   "profileEditor": {
     "titleManager": "Modifier le profil",
@@ -624,7 +666,10 @@
       "passwordLabel": "Mot de passe",
       "passwordPlaceholder": "12 caractères minimum",
       "createButton": "Créer les accès"
-    }
+    },
+    "saveAll": "Enregistrer",
+    "unsavedChanges": "Modifications non enregistrées",
+    "photosSavedImmediately": "Les photos sont enregistrées dès leur ajout ; tout le reste l’est avec ce bouton."
   },
   "photoManager": {
     "sectionTitle": "Photos ({count}/12)",
@@ -817,5 +862,20 @@
       "emptyPayments": "Aucun paiement.",
       "paymentsCaption": "Paiements"
     }
+  },
+  "location": {
+    "title": "Localisation",
+    "hint": "Tape ta ville ou ton code postal : ton département est rempli automatiquement et te rend visible dans la recherche.",
+    "cityLabel": "Ville",
+    "cityPlaceholder": "Ex. Colombes ou 92700",
+    "noResult": "Aucune ville ne correspond.",
+    "pickFromList": "Choisis ta ville dans la liste.",
+    "departementLabel": "Département",
+    "departementPlaceholder": "Déduit de la ville",
+    "addressLabel": "Adresse (facultative)",
+    "addressPublicLabel": "Afficher l’adresse publiquement",
+    "save": "Enregistrer",
+    "saved": "Localisation enregistrée.",
+    "hintHouse": "Tape la ville ou le code postal : le département est rempli automatiquement. Une fois remplie, cette ville remplace celle de la maison dans la recherche et sur le profil."
   }
 }

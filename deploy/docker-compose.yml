@@ -117,6 +117,8 @@ services:
     build: ../frontend
     environment:
       API_INTERNAL_URL: http://api:8080
+      # Absolute URLs for canonical/hreflang/sitemap (the server only sees http behind Caddy).
+      SITE_URL: ${APP_BASE_URL:-https://localhost}
       NO_PROXY: api,localhost,127.0.0.1
       no_proxy: api,localhost,127.0.0.1
     depends_on:

@@ -31,8 +31,10 @@ type DiscoverRow struct {
 func (r *FavoriteRepo) published(ctx context.Context) *gorm.DB {
 	return r.db(ctx).Table("professional_profiles p").
 		Joins("JOIN establishments e ON e.id = p.establishment_id").
-		Joins("LEFT JOIN regions c ON c.id = e.city_id").
-		Joins("LEFT JOIN regions rg ON rg.id = e.region_id").
+		// A professional's own location, when set, replaces her house's.
+		Joins("LEFT JOIN regions c ON c.id = COALESCE(p.city_id, e.city_id)").
+		Joins("LEFT JOIN regions rg ON rg.id = COALESCE(p.region_id, e.region_id)").
+		Joins("LEFT JOIN communes cm ON cm.id = " + effectiveCommuneSQL).
 		Where("p.is_published AND p.deleted_at IS NULL")
 }
 

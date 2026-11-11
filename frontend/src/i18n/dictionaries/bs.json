@@ -17,8 +17,8 @@
     "searchCloseAriaLabel": "Zatvori pretragu",
     "searchPlaceholder": "Pretraži grad ili kanton",
     "searchAriaLabel": "Pretraga po gradu ili kantonu",
-    "searchNotFoundTitle": "Nema kantona koji odgovara",
-    "searchNotFoundAnnounce": "Nema kantona koji odgovara tvojoj pretrazi."
+    "searchNotFoundTitle": "Nijedan grad ni departman ne odgovara",
+    "searchNotFoundAnnounce": "Nijedan grad ni departman ne odgovara tvojoj pretrazi."
   },
   "footer": {
     "tagline": "Profesionalke iz partnerskih kuća, bez otvaranja računa.",
@@ -121,7 +121,10 @@
     "filtersButton": "Filteri",
     "clearButton": "Obriši",
     "resetButton": "Resetuj",
-    "applyButton": "Primijeni"
+    "applyButton": "Primijeni",
+    "communeLabel": "Grad",
+    "allCommunes": "Svi gradovi",
+    "profileCount": "Profila: {count}"
   },
   "favorites": {
     "title": "Moji favoriti",
@@ -255,7 +258,10 @@
       "savedCheckbox": "Sačuvao/la sam ove kodove na sigurno mjesto.",
       "continueButton": "Nastavi",
       "fileHeader": "Opensex — kodovi za oporavak (jednokratna upotreba)"
-    }
+    },
+    "houseManagedNotice": "Ovim računom upravlja tvoja kuća: ne može koristiti prostor za nezavisne. Prijavi se preko stranice za profesionalke.",
+    "houseManagedGoToSpace": "Idi u moj prostor",
+    "houseManagedGoToLogin": "Prijava za profesionalke"
   },
   "account": {
     "pageTitles": {
@@ -516,11 +522,47 @@
     }
   },
   "attributes": {
-    "hair": { "BLONDE": "Plava", "BROWN": "Smeđa", "BLACK": "Crna", "RED": "Riđa", "GREY": "Siva", "OTHER": "Drugo" },
-    "eye": { "BLUE": "Plave", "GREEN": "Zelene", "BROWN": "Smeđe", "HAZEL": "Lješnjak", "GREY": "Sive", "BLACK": "Crne", "OTHER": "Drugo" },
-    "skin": { "FAIR": "Veoma svijetla", "LIGHT": "Svijetla", "MEDIUM": "Srednja", "OLIVE": "Maslinasta", "TAN": "Preplanula", "BROWN": "Smeđa", "DARK": "Tamna" },
-    "gender": { "FEMALE": "Žena", "MALE": "Muškarac", "TRANS_WOMAN": "Trans žena", "TRANS_MAN": "Trans muškarac", "NON_BINARY": "Nebinarno" },
-    "bodyType": { "SLIM": "Vitka", "ATHLETIC": "Atletska", "AVERAGE": "Srednja", "CURVY": "Punih oblina", "PLUS_SIZE": "Punija", "MUSCULAR": "Mišićava" }
+    "hair": {
+      "BLONDE": "Plava",
+      "BROWN": "Smeđa",
+      "BLACK": "Crna",
+      "RED": "Riđa",
+      "GREY": "Siva",
+      "OTHER": "Drugo"
+    },
+    "eye": {
+      "BLUE": "Plave",
+      "GREEN": "Zelene",
+      "BROWN": "Smeđe",
+      "HAZEL": "Lješnjak",
+      "GREY": "Sive",
+      "BLACK": "Crne",
+      "OTHER": "Drugo"
+    },
+    "skin": {
+      "FAIR": "Veoma svijetla",
+      "LIGHT": "Svijetla",
+      "MEDIUM": "Srednja",
+      "OLIVE": "Maslinasta",
+      "TAN": "Preplanula",
+      "BROWN": "Smeđa",
+      "DARK": "Tamna"
+    },
+    "gender": {
+      "FEMALE": "Žena",
+      "MALE": "Muškarac",
+      "TRANS_WOMAN": "Trans žena",
+      "TRANS_MAN": "Trans muškarac",
+      "NON_BINARY": "Nebinarno"
+    },
+    "bodyType": {
+      "SLIM": "Vitka",
+      "ATHLETIC": "Atletska",
+      "AVERAGE": "Srednja",
+      "CURVY": "Punih oblina",
+      "PLUS_SIZE": "Punija",
+      "MUSCULAR": "Mišićava"
+    }
   },
   "profileEditor": {
     "titleManager": "Izmijeni profil",
@@ -624,7 +666,10 @@
       "passwordLabel": "Lozinka",
       "passwordPlaceholder": "Minimalno 12 znakova",
       "createButton": "Kreiraj pristup"
-    }
+    },
+    "saveAll": "Sačuvaj",
+    "unsavedChanges": "Nesačuvane izmjene",
+    "photosSavedImmediately": "Fotografije se čuvaju čim se dodaju; sve ostalo se čuva ovim dugmetom."
   },
   "photoManager": {
     "sectionTitle": "Fotografije ({count}/12)",
@@ -817,5 +862,20 @@
       "emptyPayments": "Nema plaćanja.",
       "paymentsCaption": "Plaćanja"
     }
+  },
+  "location": {
+    "title": "Lokacija",
+    "hint": "Upiši svoj grad ili poštanski broj: departman se automatski popunjava i čini te vidljivom u pretrazi.",
+    "cityLabel": "Grad",
+    "cityPlaceholder": "Npr. Colombes ili 92700",
+    "noResult": "Nijedan grad ne odgovara.",
+    "pickFromList": "Izaberi svoj grad sa liste.",
+    "departementLabel": "Departman",
+    "departementPlaceholder": "Izveden iz grada",
+    "addressLabel": "Adresa (neobavezno)",
+    "addressPublicLabel": "Prikaži adresu javno",
+    "save": "Sačuvaj",
+    "saved": "Lokacija sačuvana.",
+    "hintHouse": "Upiši grad ili poštanski broj: departman se automatski popunjava. Kada je postavljen, ovaj grad zamjenjuje grad kuće u pretrazi i na profilu."
   }
 }

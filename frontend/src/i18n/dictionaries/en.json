@@ -17,8 +17,8 @@
     "searchCloseAriaLabel": "Close search",
     "searchPlaceholder": "Search for a city or département",
     "searchAriaLabel": "Search by city or département",
-    "searchNotFoundTitle": "No département matches",
-    "searchNotFoundAnnounce": "No département matches your search."
+    "searchNotFoundTitle": "No matching city or département",
+    "searchNotFoundAnnounce": "No city or département matches your search."
   },
   "footer": {
     "tagline": "The professionals at partner houses, no account needed.",
@@ -121,7 +121,10 @@
     "filtersButton": "Filters",
     "clearButton": "Clear",
     "resetButton": "Reset",
-    "applyButton": "Apply"
+    "applyButton": "Apply",
+    "communeLabel": "City",
+    "allCommunes": "All cities",
+    "profileCount": "{count} profile(s)"
   },
   "favorites": {
     "title": "My favorites",
@@ -255,7 +258,10 @@
       "savedCheckbox": "I've saved these codes somewhere safe.",
       "continueButton": "Continue",
       "fileHeader": "Opensex — recovery codes (single use)"
-    }
+    },
+    "houseManagedNotice": "This account is managed by your house: it can't use the independent space. Log in from the professionals page.",
+    "houseManagedGoToSpace": "Go to my space",
+    "houseManagedGoToLogin": "Professional login"
   },
   "account": {
     "pageTitles": {
@@ -516,11 +522,47 @@
     }
   },
   "attributes": {
-    "hair": { "BLONDE": "Blonde", "BROWN": "Brown", "BLACK": "Black", "RED": "Red", "GREY": "Grey", "OTHER": "Other" },
-    "eye": { "BLUE": "Blue", "GREEN": "Green", "BROWN": "Brown", "HAZEL": "Hazel", "GREY": "Grey", "BLACK": "Black", "OTHER": "Other" },
-    "skin": { "FAIR": "Very fair", "LIGHT": "Fair", "MEDIUM": "Medium", "OLIVE": "Olive", "TAN": "Tan", "BROWN": "Brown", "DARK": "Dark" },
-    "gender": { "FEMALE": "Woman", "MALE": "Man", "TRANS_WOMAN": "Trans woman", "TRANS_MAN": "Trans man", "NON_BINARY": "Non-binary" },
-    "bodyType": { "SLIM": "Slim", "ATHLETIC": "Athletic", "AVERAGE": "Average", "CURVY": "Curvy", "PLUS_SIZE": "Plus size", "MUSCULAR": "Muscular" }
+    "hair": {
+      "BLONDE": "Blonde",
+      "BROWN": "Brown",
+      "BLACK": "Black",
+      "RED": "Red",
+      "GREY": "Grey",
+      "OTHER": "Other"
+    },
+    "eye": {
+      "BLUE": "Blue",
+      "GREEN": "Green",
+      "BROWN": "Brown",
+      "HAZEL": "Hazel",
+      "GREY": "Grey",
+      "BLACK": "Black",
+      "OTHER": "Other"
+    },
+    "skin": {
+      "FAIR": "Very fair",
+      "LIGHT": "Fair",
+      "MEDIUM": "Medium",
+      "OLIVE": "Olive",
+      "TAN": "Tan",
+      "BROWN": "Brown",
+      "DARK": "Dark"
+    },
+    "gender": {
+      "FEMALE": "Woman",
+      "MALE": "Man",
+      "TRANS_WOMAN": "Trans woman",
+      "TRANS_MAN": "Trans man",
+      "NON_BINARY": "Non-binary"
+    },
+    "bodyType": {
+      "SLIM": "Slim",
+      "ATHLETIC": "Athletic",
+      "AVERAGE": "Average",
+      "CURVY": "Curvy",
+      "PLUS_SIZE": "Plus size",
+      "MUSCULAR": "Muscular"
+    }
   },
   "profileEditor": {
     "titleManager": "Edit profile",
@@ -624,7 +666,10 @@
       "passwordLabel": "Password",
       "passwordPlaceholder": "12 characters minimum",
       "createButton": "Create access"
-    }
+    },
+    "saveAll": "Save",
+    "unsavedChanges": "Unsaved changes",
+    "photosSavedImmediately": "Photos are saved as soon as they are added; everything else is saved with this button."
   },
   "photoManager": {
     "sectionTitle": "Photos ({count}/12)",
@@ -817,5 +862,20 @@
       "emptyPayments": "No payments.",
       "paymentsCaption": "Payments"
     }
+  },
+  "location": {
+    "title": "Location",
+    "hint": "Type your city or postal code: your département is filled in automatically and makes you visible in search.",
+    "cityLabel": "City",
+    "cityPlaceholder": "E.g. Colombes or 92700",
+    "noResult": "No matching city.",
+    "pickFromList": "Pick your city from the list.",
+    "departementLabel": "Département",
+    "departementPlaceholder": "Derived from the city",
+    "addressLabel": "Address (optional)",
+    "addressPublicLabel": "Show the address publicly",
+    "save": "Save",
+    "saved": "Location saved.",
+    "hintHouse": "Type the city or postal code: the département is filled in automatically. Once set, this city replaces the house's in search and on the profile."
   }
 }

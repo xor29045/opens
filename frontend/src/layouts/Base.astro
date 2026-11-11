@@ -1,7 +1,8 @@
 ---
 import '../styles/global.css';
-import { defaultLocale } from '../i18n/locales';
+import { defaultLocale, locales } from '../i18n/locales';
 import { translate } from '../i18n/translate';
+import { localizedUrl, siteOrigin } from '../lib/seo';
 interface Props {
   title: string;
   description?: string;
@@ -17,6 +18,11 @@ const {
 // The refresh cookie is HttpOnly: only the server can tell whether a session
 // may exist. Islands skip the refresh call when it cannot succeed.
 const hasSession = Astro.cookies.has('__Host-rt') || Astro.cookies.has('rt');
+// Same page in every language; the query string is dropped (filters are not distinct pages).
+const origin = siteOrigin(Astro.url.origin);
+const routePath = Astro.locals.routePath ?? Astro.url.pathname;
+// Profile and establishment pages opt out through the X-Robots-Tag header.
+const indexable = !noindex && !Astro.response.headers.get('X-Robots-Tag')?.includes('noindex');
 ---
 <!doctype html>
 <html lang={locale} class="dark" style="color-scheme: dark">
@@ -28,6 +34,10 @@ const hasSession = Astro.cookies.has('__Host-rt') || Astro.cookies.has('rt');
     {noindex && <meta name="robots" content="noindex,nofollow" />}
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="os-session" content={hasSession ? '1' : '0'} />
+    <meta name="rating" content="adult" />
+    {indexable && <link rel="canonical" href={localizedUrl(origin, locale, routePath)} />}
+    {indexable && locales.map((l) => <link rel="alternate" hreflang={l} href={localizedUrl(origin, l, routePath)} />)}
+    {indexable && <link rel="alternate" hreflang="x-default" href={localizedUrl(origin, defaultLocale, routePath)} />}
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
     <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />

@@ -6,8 +6,10 @@ import { eyeColors, genders, hairColors, skinTones } from '../../lib/attributes'
 import { RoseIcon } from '../../components/Rose';
 import type { components } from '../../lib/api/schema';
 import { useT } from '../../i18n/useT';
+import { countSuffix, useLocationCounts } from '../../lib/locations';
 
-export type Filters = components['schemas']['DiscoverFilters'];
+// `commune` (INSEE code) is declared here until schema.d.ts is regenerated.
+export type Filters = components['schemas']['DiscoverFilters'] & { commune?: string };
 type Region = components['schemas']['Region'];
 type ListKey = 'gender' | 'hair_color' | 'eye_color' | 'skin_tone';
 type RangeKey = 'age' | 'height' | 'price';
@@ -33,7 +35,7 @@ export function saveFilters(f: Filters) {
   }
 }
 
-// The filters also live in the URL of /decouvrir (?city=75-paris&gender=F&age_min=25…)
+// The filters also live in the URL of /decouvrir (?city=92-hauts-de-seine&commune=92025&gender=F…)
 // so the navbar search and shared links land on a filtered deck. List keys
 // repeat (?gender=F&gender=M); range keys are integers.
 const QUERY_LISTS = ['gender', 'hair_color', 'eye_color', 'skin_tone'] as const;
@@ -44,6 +46,8 @@ export function filtersFromQuery(qs: URLSearchParams): Filters | null {
   const f: Record<string, unknown> = {};
   const city = qs.get('city');
   if (city) f.city = city;
+  const commune = qs.get('commune');
+  if (commune) f.commune = commune;
   for (const k of QUERY_LISTS) {
     const v = qs.getAll(k).filter(Boolean);
     if (v.length) f[k] = v;
@@ -60,6 +64,7 @@ export function filtersToQuery(f: Filters): string {
   const c = compact(f);
   const qs = new URLSearchParams();
   if (c.city) qs.set('city', c.city);
+  if (c.commune) qs.set('commune', c.commune);
   for (const k of QUERY_LISTS) for (const v of c[k] ?? []) qs.append(k, v);
   for (const k of QUERY_NUMS) if (c[k]) qs.set(k, String(c[k]));
   return qs.toString();
@@ -77,7 +82,7 @@ export function compact(f: Filters): Filters {
 export function countFilters(f: Filters): number {
   const c = compact(f);
   const ranges = (['age', 'height', 'price'] as const).filter((r) => c[`${r}_min`] || c[`${r}_max`]).length;
-  return ranges + (['city', 'gender', 'hair_color', 'eye_color', 'skin_tone'] as const).filter((k) => k in c).length;
+  return ranges + (['city', 'commune', 'gender', 'hair_color', 'eye_color', 'skin_tone'] as const).filter((k) => k in c).length;
 }
 
 const lists: { key: ListKey; labelKey: string; options: [string, string][] }[] = [
@@ -104,6 +109,9 @@ export default function DeckFilters({ value, onApply }: { value: Filters; onAppl
   });
   const cities = (regions.data?.items ?? []).filter((r) => r.kind === 'CITY' && r.is_active).sort((a, b) => a.slug.localeCompare(b.slug, 'fr', { numeric: true }));
   const active = countFilters(value);
+  const counts = useLocationCounts();
+  // Only cities with at least one profile, within the chosen département.
+  const communes = counts.communes.filter((c) => !draft.city || c.departement_slug === draft.city);
 
   const toggle = (key: ListKey, v: string) => {
     const cur = draft[key] ?? [];
@@ -139,9 +147,26 @@ export default function DeckFilters({ value, onApply }: { value: Filters; onAppl
             <Field.Root>
               <Field.Label>{t('filters.department')}</Field.Label>
               <NativeSelect.Root size="sm" disabled={regions.isPending}>
-                <NativeSelect.Field value={draft.city ?? ''} onChange={(e) => setDraft({ ...draft, city: e.target.value || undefined })}>
+                <NativeSelect.Field value={draft.city ?? ''} onChange={(e) => {
+                  const city = e.target.value || undefined;
+                  const keep = draft.commune && counts.byCommune.get(draft.commune)?.departement_slug === city;
+                  setDraft({ ...draft, city, commune: keep ? draft.commune : undefined });
+                }}>
                   <option value="">{t('filters.allDepartments')}</option>
-                  {cities.map((c) => <option key={c.id} value={c.slug}>{c.name}</option>)}
+                  {cities.map((c) => <option key={c.id} value={c.slug}>{c.name}{countSuffix(counts.byDepartement.get(c.slug), counts.loaded)}</option>)}
+                </NativeSelect.Field>
+              </NativeSelect.Root>
+            </Field.Root>
+            <Field.Root>
+              <Field.Label>{t('filters.communeLabel')}</Field.Label>
+              <NativeSelect.Root size="sm" disabled={!counts.loaded || communes.length === 0}>
+                <NativeSelect.Field value={draft.commune ?? ''} onChange={(e) => {
+                  const commune = e.target.value || undefined;
+                  const city = commune ? counts.byCommune.get(commune)?.departement_slug : draft.city;
+                  setDraft({ ...draft, commune, city });
+                }}>
+                  <option value="">{t('filters.allCommunes')}</option>
+                  {communes.map((c) => <option key={c.insee_code} value={c.insee_code}>{c.name}{countSuffix(c.count, true)}</option>)}
                 </NativeSelect.Field>
               </NativeSelect.Root>
             </Field.Root>

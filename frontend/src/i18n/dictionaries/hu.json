@@ -17,8 +17,8 @@
     "searchCloseAriaLabel": "Keresés bezárása",
     "searchPlaceholder": "Keress várost vagy megyét",
     "searchAriaLabel": "Keresés város vagy megye szerint",
-    "searchNotFoundTitle": "Nincs ilyen megye",
-    "searchNotFoundAnnounce": "Nincs megye, amely megfelelne a keresésednek."
+    "searchNotFoundTitle": "Nincs egyező város vagy megye",
+    "searchNotFoundAnnounce": "Egyetlen város vagy megye sem felel meg a keresésednek."
   },
   "footer": {
     "tagline": "A partnerházak szexmunkásai, fiók létrehozása nélkül.",
@@ -121,7 +121,10 @@
     "filtersButton": "Szűrők",
     "clearButton": "Törlés",
     "resetButton": "Visszaállítás",
-    "applyButton": "Alkalmazás"
+    "applyButton": "Alkalmazás",
+    "communeLabel": "Város",
+    "allCommunes": "Minden város",
+    "profileCount": "{count} profil"
   },
   "favorites": {
     "title": "Kedvenceim",
@@ -255,7 +258,10 @@
       "savedCheckbox": "Elmentettem ezeket a kódokat biztonságos helyre.",
       "continueButton": "Folytatás",
       "fileHeader": "Opensex — helyreállítási kódok (egyszer használatos)"
-    }
+    },
+    "houseManagedNotice": "Ezt a fiókot a házad kezeli: nem használhatja a függetleneknek szóló felületet. A profik oldaláról jelentkezz be.",
+    "houseManagedGoToSpace": "Ugrás a felületemre",
+    "houseManagedGoToLogin": "Bejelentkezés profiknak"
   },
   "account": {
     "pageTitles": {
@@ -516,11 +522,47 @@
     }
   },
   "attributes": {
-    "hair": { "BLONDE": "Szőke", "BROWN": "Barna", "BLACK": "Fekete", "RED": "Vörös", "GREY": "Szürke", "OTHER": "Egyéb" },
-    "eye": { "BLUE": "Kék", "GREEN": "Zöld", "BROWN": "Barna", "HAZEL": "Mogyoróbarna", "GREY": "Szürke", "BLACK": "Fekete", "OTHER": "Egyéb" },
-    "skin": { "FAIR": "Nagyon világos", "LIGHT": "Világos", "MEDIUM": "Közepes", "OLIVE": "Olívaszínű", "TAN": "Barnás", "BROWN": "Barna", "DARK": "Sötét" },
-    "gender": { "FEMALE": "Nő", "MALE": "Férfi", "TRANS_WOMAN": "Transznemű nő", "TRANS_MAN": "Transznemű férfi", "NON_BINARY": "Nem bináris" },
-    "bodyType": { "SLIM": "Vékony", "ATHLETIC": "Sportos", "AVERAGE": "Átlagos", "CURVY": "Formás", "PLUS_SIZE": "Teltkarcsú", "MUSCULAR": "Izmos" }
+    "hair": {
+      "BLONDE": "Szőke",
+      "BROWN": "Barna",
+      "BLACK": "Fekete",
+      "RED": "Vörös",
+      "GREY": "Szürke",
+      "OTHER": "Egyéb"
+    },
+    "eye": {
+      "BLUE": "Kék",
+      "GREEN": "Zöld",
+      "BROWN": "Barna",
+      "HAZEL": "Mogyoróbarna",
+      "GREY": "Szürke",
+      "BLACK": "Fekete",
+      "OTHER": "Egyéb"
+    },
+    "skin": {
+      "FAIR": "Nagyon világos",
+      "LIGHT": "Világos",
+      "MEDIUM": "Közepes",
+      "OLIVE": "Olívaszínű",
+      "TAN": "Barnás",
+      "BROWN": "Barna",
+      "DARK": "Sötét"
+    },
+    "gender": {
+      "FEMALE": "Nő",
+      "MALE": "Férfi",
+      "TRANS_WOMAN": "Transznemű nő",
+      "TRANS_MAN": "Transznemű férfi",
+      "NON_BINARY": "Nem bináris"
+    },
+    "bodyType": {
+      "SLIM": "Vékony",
+      "ATHLETIC": "Sportos",
+      "AVERAGE": "Átlagos",
+      "CURVY": "Formás",
+      "PLUS_SIZE": "Teltkarcsú",
+      "MUSCULAR": "Izmos"
+    }
   },
   "profileEditor": {
     "titleManager": "Profil módosítása",
@@ -624,7 +666,10 @@
       "passwordLabel": "Jelszó",
       "passwordPlaceholder": "Minimum 12 karakter",
       "createButton": "Belépési adatok létrehozása"
-    }
+    },
+    "saveAll": "Mentés",
+    "unsavedChanges": "Nem mentett módosítások",
+    "photosSavedImmediately": "A fotók feltöltéskor azonnal mentődnek; minden mást ez a gomb ment."
   },
   "photoManager": {
     "sectionTitle": "Fotók ({count}/12)",
@@ -817,5 +862,20 @@
       "emptyPayments": "Nincs fizetés.",
       "paymentsCaption": "Fizetések"
     }
+  },
+  "location": {
+    "title": "Helyszín",
+    "hint": "Írd be a városod vagy irányítószámod: a megye automatikusan kitöltődik, és láthatóvá tesz a keresésben.",
+    "cityLabel": "Város",
+    "cityPlaceholder": "Pl. Colombes vagy 92700",
+    "noResult": "Nincs egyező város.",
+    "pickFromList": "Válaszd ki a városod a listából.",
+    "departementLabel": "Megye (département)",
+    "departementPlaceholder": "A városból származtatva",
+    "addressLabel": "Cím (nem kötelező)",
+    "addressPublicLabel": "Cím nyilvános megjelenítése",
+    "save": "Mentés",
+    "saved": "Helyszín elmentve.",
+    "hintHouse": "Írd be a várost vagy irányítószámot: a megye automatikusan kitöltődik. Beállítás után ez a város váltja fel a házét a keresésben és a profilon."
   }
 }

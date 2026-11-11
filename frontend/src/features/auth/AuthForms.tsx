@@ -6,6 +6,7 @@ import RecoveryCodesDialog from './RecoveryCodesDialog';
 import { api } from '../../lib/api/client';
 import { ApiError, describeError } from '../../lib/api/problem';
 import { sessionStore, homeOf, type Role, type SessionUser } from '../../lib/auth/session';
+import { useSession } from '../../lib/auth/useSession';
 import { useT } from '../../i18n/useT';
 
 export type AuthMode = 'login' | 'register';
@@ -67,6 +68,9 @@ function AuthInner({ kind, mode, next }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [codes, setCodes] = useState<string[] | null>(null);
+  // Set when a professional run by a house tries the independent pages.
+  const [houseManaged, setHouseManaged] = useState(false);
+  const session = useSession();
 
   const isPro = kind === 'professional';
   const isIndependent = kind === 'independent';
@@ -102,11 +106,15 @@ function AuthInner({ kind, mode, next }: Props) {
         res = await api<AuthResponse>(registerPath[kind]!, { method: 'POST', auth: false, body: { username, password } });
       } else {
         res = await api<AuthResponse>(kind === 'admin' ? '/auth/admin/login' : '/auth/login', {
-          method: 'POST', body: { username, password }, auth: false,
+          method: 'POST', body: isIndependent ? { username, password, space: 'independent' } : { username, password }, auth: false,
         });
       }
       finish(res);
     } catch (err) {
+      if (err instanceof ApiError && err.code === 'house_managed_account') {
+        setHouseManaged(true);
+        return;
+      }
       if (err instanceof ApiError) {
         const fe: Record<string, string> = {};
         for (const f of err.fields) fe[f.field] = describeError(new ApiError({ type: '', title: '', status: 422, errors: [f] }));
@@ -123,6 +131,23 @@ function AuthInner({ kind, mode, next }: Props) {
   }
 
   const title = t(titleKeys[kind][mode]);
+
+  const signedInAsHousePro = isIndependent && session.user?.role === 'PROFESSIONAL' && !session.user.independent;
+  if (houseManaged || signedInAsHousePro) {
+    return (
+      <AuthCard as="div" aria-labelledby="auth-title">
+        <Stack gap={{ base: 4, md: 6 }}>
+          <Heading id="auth-title" size={{ base: 'lg', md: 'xl' }}>{title}</Heading>
+          <Alert.Root status="warning" role="alert"><Alert.Content>{t('auth.houseManagedNotice')}</Alert.Content></Alert.Root>
+          <Button asChild colorPalette="brand" size={{ base: 'lg', md: 'md' }} w="full">
+            <a href={signedInAsHousePro ? '/pro/dashboard' : '/pro/login'}>
+              {signedInAsHousePro ? t('auth.houseManagedGoToSpace') : t('auth.houseManagedGoToLogin')}
+            </a>
+          </Button>
+        </Stack>
+      </AuthCard>
+    );
+  }
 
   return (
     <AuthCard onSubmit={submit} aria-labelledby="auth-title">

@@ -105,6 +105,17 @@ type Region struct {
 	IsActive    bool
 }
 
+// Commune is a French city for one of its postal codes; it resolves the
+// département (a CITY region) of an address.
+type Commune struct {
+	ID            uuid.UUID `gorm:"type:uuid;primaryKey;default:gen_random_uuid()"`
+	InseeCode     string
+	Name          string
+	SearchName    string
+	PostalCode    string
+	DepartementID uuid.UUID `gorm:"type:uuid"`
+}
+
 type Category struct {
 	ID          uuid.UUID  `gorm:"type:uuid;primaryKey;default:gen_random_uuid()"`
 	ParentID    *uuid.UUID `gorm:"type:uuid"`
@@ -125,6 +136,7 @@ type Establishment struct {
 	OpeningHours  JSON
 	RegionID      *uuid.UUID `gorm:"type:uuid"`
 	CityID        *uuid.UUID `gorm:"type:uuid"`
+	CommuneID     *uuid.UUID `gorm:"type:uuid"`
 	Address       *string
 	AddressPublic bool
 	IsHidden      bool
@@ -181,10 +193,16 @@ type Profile struct {
 	PriceFromCents  *int64
 	IsPublished     bool
 	PublishedAt     *time.Time
-	LastEditedBy    *uuid.UUID `gorm:"type:uuid"`
-	CreatedAt       time.Time
-	UpdatedAt       time.Time
-	DeletedAt       gorm.DeletedAt
+	// Own location of a house's professional; nil = the house's location.
+	CommuneID     *uuid.UUID `gorm:"type:uuid"`
+	RegionID      *uuid.UUID `gorm:"type:uuid"`
+	CityID        *uuid.UUID `gorm:"type:uuid"`
+	Address       *string
+	AddressPublic bool
+	LastEditedBy  *uuid.UUID `gorm:"type:uuid"`
+	CreatedAt     time.Time
+	UpdatedAt     time.Time
+	DeletedAt     gorm.DeletedAt
 }
 
 func (Profile) TableName() string { return "professional_profiles" }

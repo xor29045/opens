@@ -131,3 +131,67 @@ func TestPlansAreSeparated(t *testing.T) {
 		t.Fatalf("house price changed: %v", p["amount_cents"])
 	}
 }
+
+// Typing a city is enough: the commune resolves its département and région.
+func TestIndependentLocationFromCommune(t *testing.T) {
+	e := newEnv(t)
+	ind := e.register("independent", nil)
+
+	items := e.browse("/api/v1/communes?q=colombes").expect(http.StatusOK).JSON()["items"].([]any)
+	if len(items) == 0 {
+		t.Fatal("no commune found for colombes")
+	}
+	colombes := items[0].(map[string]any)
+	dep := colombes["departement"].(map[string]any)
+	if colombes["name"] != "Colombes" || colombes["postal_code"] != "92700" || dep["slug"] != "92-hauts-de-seine" {
+		t.Fatalf("colombes must come first, in the 92: %v", colombes)
+	}
+	if byCode := e.browse("/api/v1/communes?q=92700").expect(http.StatusOK).JSON()["items"].([]any); len(byCode) == 0 {
+		t.Fatal("postal code search returned nothing")
+	}
+
+	est := e.put(proEstablishment+"/location", ind.Token, map[string]any{
+		"commune_id": colombes["id"], "address": "1 rue de la Paix", "address_public": false}).expect(http.StatusOK).JSON()
+	if est["city"].(map[string]any)["id"] != dep["id"] || est["region"].(map[string]any)["id"] != colombes["region"].(map[string]any)["id"] {
+		t.Fatalf("département and région must follow the commune: %v %v", est["city"], est["region"])
+	}
+	if est["commune"].(map[string]any)["name"] != "Colombes" || est["address"] != "1 rue de la Paix" {
+		t.Fatalf("commune and address: %v %v", est["commune"], est["address"])
+	}
+
+	e.put(proEstablishment+"/location", ind.Token, map[string]any{"commune_id": "00000000-0000-0000-0000-000000000000", "address_public": false}).
+		expect(http.StatusUnprocessableEntity)
+
+	// Picking another département by hand in the full form drops the commune.
+	region, city := regionCity(e)
+	if city != dep["id"] {
+		est = e.put(proEstablishment, ind.Token, map[string]any{"display_name": "Mia", "legal_name": "", "description": "", "region_id": region, "city_id": city,
+			"opening_hours": map[string]any{}, "address_public": false}).expect(http.StatusOK).JSON()
+		if est["commune"] != nil {
+			t.Fatalf("commune must be dropped with another département: %v", est["commune"])
+		}
+	}
+}
+
+// The independent login page refuses a professional whose account is run by a house.
+func TestHouseProfessionalCannotUseIndependentLogin(t *testing.T) {
+	e := newEnv(t)
+	m, _ := e.readyManager()
+	pro, _ := e.hire(m, "Lina")
+	space := map[string]any{"username": pro.Username, "password": pro.Password, "space": "independent"}
+	r := e.post("/api/v1/auth/login", "", space).expect(http.StatusForbidden)
+	if r.problemCode() != "house_managed_account" {
+		t.Fatalf("code: %s", r.problemCode())
+	}
+	if refreshCookie(r) != "" {
+		t.Fatal("a refused login must not open a session")
+	}
+	// A wrong password still answers 401: the account type is never revealed.
+	space["password"] = "wrong-password-123"
+	e.post("/api/v1/auth/login", "", space).expect(http.StatusUnauthorized)
+	e.login(pro.Username, pro.Password).expect(http.StatusOK)
+
+	ind := e.register("independent", nil)
+	e.post("/api/v1/auth/login", "", map[string]any{"username": ind.Username, "password": ind.Password, "space": "independent"}).expect(http.StatusOK)
+	e.post("/api/v1/auth/login", "", map[string]any{"username": ind.Username, "password": ind.Password, "space": "nope"}).expect(http.StatusUnprocessableEntity)
+}

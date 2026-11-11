@@ -40,7 +40,8 @@ export const onRequest = defineMiddleware(async (ctx, next) => {
   // Internal links are written unprefixed (`/decouvrir`): send visitors who
   // picked another language in the switcher back under their prefix.
   const preferred = ctx.cookies.get('os_locale')?.value ?? '';
-  if (!prefix && ctx.request.method === 'GET' && isLocale(preferred) && preferred !== defaultLocale) {
+  const isFile = /\.[a-z0-9]+$/i.test(pathname);
+  if (!prefix && !isFile && ctx.request.method === 'GET' && isLocale(preferred) && preferred !== defaultLocale) {
     return ctx.redirect(`/${preferred}${pathname === '/' ? '' : pathname}${ctx.url.search}`, 302);
   }
   // Former client space (ADR-023): the deck and the favorites are public now.
@@ -51,6 +52,7 @@ export const onRequest = defineMiddleware(async (ctx, next) => {
     return ctx.redirect(`${prefix}${loginFor(rest)}?next=${encodeURIComponent(pathname)}`);
   }
   ctx.locals.locale = prefix ? (prefix.slice(1) as App.Locals['locale']) : defaultLocale;
+  ctx.locals.routePath = rest;
   // Pages exist once, unprefixed: `/de/decouvrir` is served by `decouvrir.astro`.
   // The browser keeps the prefixed URL, which is what client islands read.
   const res = await (prefix ? next(new URL(`${rest}${ctx.url.search}`, ctx.url)) : next());

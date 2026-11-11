@@ -55,7 +55,7 @@ INSERT INTO categories (slug, name, position, parent_id) VALUES
  ('fetichisme', 'Fétichisme', 4, (SELECT id FROM categories WHERE slug = 'prestations')),
  ('sodomie', 'Sodomie', 5, (SELECT id FROM categories WHERE slug = 'prestations')),
  ('fellations', 'Fellation', 6, (SELECT id FROM categories WHERE slug = 'prestations')),
- ('BDSM', 'BDS%', 7, (SELECT id FROM categories WHERE slug = 'prestations')),
+ ('BDSM', 'BDSM', 7, (SELECT id FROM categories WHERE slug = 'prestations')),
  ('jeux-de-role', 'Jeux de rôle', 8, (SELECT id FROM categories WHERE slug = 'prestations')),
  ('shibari', 'Shibari', 9, (SELECT id FROM categories WHERE slug = 'prestations')),
  ('bondage', 'Bondage', 10, (SELECT id FROM categories WHERE slug = 'prestations')),

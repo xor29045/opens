@@ -17,8 +17,8 @@
     "searchCloseAriaLabel": "Затвори търсенето",
     "searchPlaceholder": "Търси град или департамент",
     "searchAriaLabel": "Търсене по град или департамент",
-    "searchNotFoundTitle": "Няма намерен департамент",
-    "searchNotFoundAnnounce": "Няма департамент, отговарящ на търсенето ти."
+    "searchNotFoundTitle": "Няма съвпадащ град или департамент",
+    "searchNotFoundAnnounce": "Няма град или департамент, който да съвпада с търсенето ти."
   },
   "footer": {
     "tagline": "Специалистите от партньорските заведения, без създаване на профил.",
@@ -121,7 +121,10 @@
     "filtersButton": "Филтри",
     "clearButton": "Изчисти",
     "resetButton": "Нулирай",
-    "applyButton": "Приложи"
+    "applyButton": "Приложи",
+    "communeLabel": "Град",
+    "allCommunes": "Всички градове",
+    "profileCount": "Профили: {count}"
   },
   "favorites": {
     "title": "Любими",
@@ -255,7 +258,10 @@
       "savedCheckbox": "Запазих тези кодове на сигурно място.",
       "continueButton": "Продължи",
       "fileHeader": "Opensex — кодове за възстановяване (еднократни)"
-    }
+    },
+    "houseManagedNotice": "Този акаунт се управлява от твоята къща: не може да използва раздела за независими. Влез от страницата за професионалистки.",
+    "houseManagedGoToSpace": "Към моя раздел",
+    "houseManagedGoToLogin": "Вход за професионалистки"
   },
   "account": {
     "pageTitles": {
@@ -516,11 +522,47 @@
     }
   },
   "attributes": {
-    "hair": { "BLONDE": "Руса", "BROWN": "Кестенява", "BLACK": "Черна", "RED": "Червена", "GREY": "Сива", "OTHER": "Друго" },
-    "eye": { "BLUE": "Сини", "GREEN": "Зелени", "BROWN": "Кафяви", "HAZEL": "Лешникови", "GREY": "Сиви", "BLACK": "Черни", "OTHER": "Друго" },
-    "skin": { "FAIR": "Много светла", "LIGHT": "Светла", "MEDIUM": "Средна", "OLIVE": "Маслинена", "TAN": "Загоряла", "BROWN": "Тъмна", "DARK": "Много тъмна" },
-    "gender": { "FEMALE": "Жена", "MALE": "Мъж", "TRANS_WOMAN": "Транс жена", "TRANS_MAN": "Транс мъж", "NON_BINARY": "Небинарна личност" },
-    "bodyType": { "SLIM": "Стройна", "ATHLETIC": "Атлетична", "AVERAGE": "Средна", "CURVY": "Напълнена", "PLUS_SIZE": "Закръглена", "MUSCULAR": "Мускулеста" }
+    "hair": {
+      "BLONDE": "Руса",
+      "BROWN": "Кестенява",
+      "BLACK": "Черна",
+      "RED": "Червена",
+      "GREY": "Сива",
+      "OTHER": "Друго"
+    },
+    "eye": {
+      "BLUE": "Сини",
+      "GREEN": "Зелени",
+      "BROWN": "Кафяви",
+      "HAZEL": "Лешникови",
+      "GREY": "Сиви",
+      "BLACK": "Черни",
+      "OTHER": "Друго"
+    },
+    "skin": {
+      "FAIR": "Много светла",
+      "LIGHT": "Светла",
+      "MEDIUM": "Средна",
+      "OLIVE": "Маслинена",
+      "TAN": "Загоряла",
+      "BROWN": "Тъмна",
+      "DARK": "Много тъмна"
+    },
+    "gender": {
+      "FEMALE": "Жена",
+      "MALE": "Мъж",
+      "TRANS_WOMAN": "Транс жена",
+      "TRANS_MAN": "Транс мъж",
+      "NON_BINARY": "Небинарна личност"
+    },
+    "bodyType": {
+      "SLIM": "Стройна",
+      "ATHLETIC": "Атлетична",
+      "AVERAGE": "Средна",
+      "CURVY": "Напълнена",
+      "PLUS_SIZE": "Закръглена",
+      "MUSCULAR": "Мускулеста"
+    }
   },
   "profileEditor": {
     "titleManager": "Редактирай профила",
@@ -624,7 +666,10 @@
       "passwordLabel": "Парола",
       "passwordPlaceholder": "Минимум 12 знака",
       "createButton": "Създай достъп"
-    }
+    },
+    "saveAll": "Запази",
+    "unsavedChanges": "Има незапазени промени",
+    "photosSavedImmediately": "Снимките се запазват веднага при добавяне; всичко останало — с този бутон."
   },
   "photoManager": {
     "sectionTitle": "Снимки ({count}/12)",
@@ -817,5 +862,20 @@
       "emptyPayments": "Няма плащания.",
       "paymentsCaption": "Плащания"
     }
+  },
+  "location": {
+    "title": "Местоположение",
+    "hint": "Въведи град или пощенски код: департаментът се попълва автоматично и те прави видима в търсенето.",
+    "cityLabel": "Град",
+    "cityPlaceholder": "Напр. Colombes или 92700",
+    "noResult": "Няма съвпадащ град.",
+    "pickFromList": "Избери града си от списъка.",
+    "departementLabel": "Департамент",
+    "departementPlaceholder": "Определя се от града",
+    "addressLabel": "Адрес (по избор)",
+    "addressPublicLabel": "Показвай адреса публично",
+    "save": "Запази",
+    "saved": "Местоположението е запазено.",
+    "hintHouse": "Въведи град или пощенски код: департаментът се попълва автоматично. След това този град замества града на къщата в търсенето и в профила."
   }
 }

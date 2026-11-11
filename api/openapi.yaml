@@ -182,6 +182,11 @@ paths:
                   type: string
                 password:
                   type: string
+                space:
+                  type: string
+                  enum:
+                  - independent
+                  description: Login page used. "independent" refuses a professional whose account is managed by a house (403 house_managed_account).
               required:
               - username
               - password
@@ -196,6 +201,10 @@ paths:
           $ref: '#/components/responses/400'
         '401':
           $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '422':
+          $ref: '#/components/responses/422'
         '429':
           $ref: '#/components/responses/429'
   /api/v1/auth/admin/login:
@@ -532,6 +541,12 @@ paths:
         required: false
         schema:
           type: string
+      - name: commune
+        in: query
+        required: false
+        schema:
+          type: string
+        description: INSEE code of the commune (GET /communes, GET /locations)
       - name: establishment
         in: query
         required: false
@@ -814,6 +829,90 @@ paths:
                       $ref: '#/components/schemas/Region'
                 required:
                 - items
+        '429':
+          $ref: '#/components/responses/429'
+  /api/v1/communes:
+    get:
+      summary: Search French communes by name or postal code
+      description: Resolves the département (and région) of a city, e.g. "colombes" or "92700". At most 15 results; fewer than 2 characters returns none.
+      tags:
+      - catalog
+      operationId: get_communes
+      security: []
+      parameters:
+      - name: q
+        in: query
+        required: true
+        schema:
+          type: string
+          maxLength: 80
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Commune'
+                required:
+                - items
+        '422':
+          $ref: '#/components/responses/422'
+        '429':
+          $ref: '#/components/responses/429'
+  /api/v1/locations:
+    get:
+      summary: Number of published profiles per département and per commune
+      description: Uses the location of the search filters (the profile's own city, else her establishment's). Cached 5 minutes.
+      tags:
+      - catalog
+      operationId: get_locations
+      security: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  departements:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        slug:
+                          type: string
+                        count:
+                          type: integer
+                      required:
+                      - slug
+                      - count
+                  communes:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        insee_code:
+                          type: string
+                        name:
+                          type: string
+                        departement_slug:
+                          type: string
+                        count:
+                          type: integer
+                      required:
+                      - insee_code
+                      - name
+                      - departement_slug
+                      - count
+                required:
+                - departements
+                - communes
         '429':
           $ref: '#/components/responses/429'
   /api/v1/categories:
@@ -1460,6 +1559,47 @@ paths:
           $ref: '#/components/responses/422'
         '429':
           $ref: '#/components/responses/429'
+  /api/v1/manager/profiles/{profileId}/location:
+    put:
+      summary: Set the professional's own city and address
+      description: The département and the région are derived from the commune; they replace the house's ones in search and on the public profile. Refused for an independent (403 independent_location), who sets hers on her establishment.
+      tags:
+      - manager
+      operationId: put_manager_profiles_profileId_location
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: profileId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LocationInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+        '422':
+          $ref: '#/components/responses/422'
+        '429':
+          $ref: '#/components/responses/429'
   /api/v1/manager/profiles/{profileId}/contacts:
     put:
       summary: Replace profile contacts
@@ -2005,6 +2145,40 @@ paths:
           $ref: '#/components/responses/422'
         '429':
           $ref: '#/components/responses/429'
+  /api/v1/professional/me/location:
+    put:
+      summary: Set my own city and address (professional of a house)
+      description: The département and the région are derived from the commune; they replace the house's ones in search and on the public profile. Refused for an independent (403 independent_location), who sets hers on her establishment.
+      tags:
+      - professional
+      operationId: put_professional_me_location
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LocationInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+        '422':
+          $ref: '#/components/responses/422'
+        '429':
+          $ref: '#/components/responses/429'
   /api/v1/professional/me/contacts:
     put:
       summary: Replace own contacts
@@ -2336,6 +2510,40 @@ paths:
           $ref: '#/components/responses/429'
         '409':
           $ref: '#/components/responses/409'
+  /api/v1/professional/me/establishment/location:
+    put:
+      summary: Set the commune and address (independent professionals only, ADR-028)
+      description: The département and the région are derived from the commune.
+      tags:
+      - professional
+      operationId: put_professional_me_establishment_location
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LocationInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Establishment'
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+        '422':
+          $ref: '#/components/responses/422'
+        '429':
+          $ref: '#/components/responses/429'
   /api/v1/professional/me/establishment/contacts:
     put:
       summary: Replace establishment contacts (independent professionals only, ADR-028)
@@ -4348,6 +4556,83 @@ components:
       - expires_at
       - user_agent
       - current
+    Commune:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        postal_code:
+          type: string
+        insee_code:
+          type: string
+        departement:
+          $ref: '#/components/schemas/Region'
+        region:
+          $ref: '#/components/schemas/Region'
+      required:
+      - id
+      - name
+      - postal_code
+      - insee_code
+    ProfileLocation:
+      type: object
+      description: Own location of a house's professional; all null when she follows her house.
+      properties:
+        commune:
+          allOf:
+          - $ref: '#/components/schemas/Commune'
+          nullable: true
+        departement:
+          allOf:
+          - $ref: '#/components/schemas/Region'
+          nullable: true
+        region:
+          allOf:
+          - $ref: '#/components/schemas/Region'
+          nullable: true
+        address:
+          type: string
+          nullable: true
+        address_public:
+          type: boolean
+      required:
+      - commune
+      - departement
+      - region
+      - address
+      - address_public
+    PublicLocation:
+      type: object
+      properties:
+        commune:
+          type: string
+        postal_code:
+          type: string
+        address:
+          type: string
+          nullable: true
+      required:
+      - commune
+      - postal_code
+      - address
+    LocationInput:
+      type: object
+      properties:
+        commune_id:
+          type: string
+          format: uuid
+          nullable: true
+        address:
+          type: string
+          nullable: true
+          maxLength: 300
+        address_public:
+          type: boolean
+      required:
+      - address_public
     Region:
       type: object
       properties:
@@ -4526,6 +4811,10 @@ components:
         city:
           allOf:
           - $ref: '#/components/schemas/Region'
+          nullable: true
+        commune:
+          allOf:
+          - $ref: '#/components/schemas/Commune'
           nullable: true
         address:
           type: string
@@ -4792,6 +5081,8 @@ components:
             $ref: '#/components/schemas/Category'
         establishment:
           $ref: '#/components/schemas/EstablishmentRef'
+        location:
+          $ref: '#/components/schemas/ProfileLocation'
         linked_account:
           $ref: '#/components/schemas/LinkedAccount'
         last_edit:
@@ -5166,6 +5457,11 @@ components:
             $ref: '#/components/schemas/PublicContact'
         establishment:
           $ref: '#/components/schemas/PublicEstablishmentRef'
+        location:
+          allOf:
+          - $ref: '#/components/schemas/PublicLocation'
+          nullable: true
+          description: City (and address when public) of the professional, if known.
         published:
           type: boolean
       required:
@@ -5895,7 +6191,10 @@ components:
       properties:
         city:
           type: string
-          description: City slug (GET /regions)
+          description: Département slug (GET /regions)
+        commune:
+          type: string
+          description: INSEE code of the commune (GET /locations)
         hair_color:
           type: array
           items:

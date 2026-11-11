@@ -179,6 +179,8 @@ func New(d Deps) (*gin.Engine, []RouteSpec) {
 
 	// ---- public reference data
 	r.handle(pubG, RouteSpec{Method: http.MethodGet, Path: "/regions", Access: pub}, h.Regions)
+	r.handle(pubG, RouteSpec{Method: http.MethodGet, Path: "/communes", Access: pub}, h.Communes)
+	r.handle(pubG, RouteSpec{Method: http.MethodGet, Path: "/locations", Access: pub}, h.Locations)
 	r.handle(pubG, RouteSpec{Method: http.MethodGet, Path: "/categories", Access: pub}, h.Categories)
 	r.handle(pubG, RouteSpec{Method: http.MethodGet, Path: "/attributes", Access: pub}, h.Attributes)
 	r.handle(pubG, RouteSpec{Method: http.MethodGet, Path: "/billing/plans", Access: pub}, h.Plans)
@@ -208,6 +210,7 @@ func New(d Deps) (*gin.Engine, []RouteSpec) {
 	mh(http.MethodPut, "/profiles/:profileId/categories", h.ReplaceProfileCategories)
 	mh(http.MethodPut, "/profiles/:profileId/rates", h.ReplaceProfileRates)
 	mh(http.MethodPut, "/profiles/:profileId/contacts", h.ReplaceProfileContacts)
+	mh(http.MethodPut, "/profiles/:profileId/location", h.UpdateProfileLocation)
 	mh(http.MethodPost, "/profiles/:profileId/photos", h.UploadPhoto)
 	mh(http.MethodPut, "/profiles/:profileId/photos/order", h.ReorderPhotos)
 	mh(http.MethodPatch, "/profiles/:profileId/photos/:photoId", h.PatchPhoto)
@@ -227,6 +230,7 @@ func New(d Deps) (*gin.Engine, []RouteSpec) {
 	ph(http.MethodPut, "/categories", h.ReplaceProfileCategories)
 	ph(http.MethodPut, "/rates", h.ReplaceProfileRates)
 	ph(http.MethodPut, "/contacts", h.ReplaceProfileContacts)
+	ph(http.MethodPut, "/location", h.UpdateProfileLocation)
 	ph(http.MethodPost, "/photos", h.UploadPhoto)
 	ph(http.MethodPut, "/photos/order", h.ReorderPhotos)
 	ph(http.MethodPatch, "/photos/:photoId", h.PatchPhoto)
@@ -245,6 +249,7 @@ func New(d Deps) (*gin.Engine, []RouteSpec) {
 	}
 	pih(http.MethodGet, "/establishment", h.GetEstablishment)
 	pih(http.MethodPut, "/establishment", h.UpdateEstablishment)
+	pih(http.MethodPut, "/establishment/location", h.UpdateEstablishmentLocation)
 	pih(http.MethodPut, "/establishment/contacts", h.ReplaceEstablishmentContacts)
 	pih(http.MethodGet, "/billing/subscription", h.CurrentSubscription)
 	pih(http.MethodPost, "/billing/subscription", h.Subscribe)

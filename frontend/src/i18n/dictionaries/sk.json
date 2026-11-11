@@ -17,8 +17,8 @@
     "searchCloseAriaLabel": "Zavrieť vyhľadávanie",
     "searchPlaceholder": "Nájsť mesto alebo departement",
     "searchAriaLabel": "Vyhľadávanie podľa mesta alebo departementu",
-    "searchNotFoundTitle": "Nenašiel sa žiadny departement",
-    "searchNotFoundAnnounce": "Žiadny departement nezodpovedá tvojmu hľadaniu."
+    "searchNotFoundTitle": "Žiadne zodpovedajúce mesto ani departement",
+    "searchNotFoundAnnounce": "Tvojmu hľadaniu nezodpovedá žiadne mesto ani departement."
   },
   "footer": {
     "tagline": "Profesionáli a profesionálky partnerských podnikov, bez vytvárania účtu.",
@@ -121,7 +121,10 @@
     "filtersButton": "Filtre",
     "clearButton": "Vymazať",
     "resetButton": "Resetovať",
-    "applyButton": "Použiť"
+    "applyButton": "Použiť",
+    "communeLabel": "Mesto",
+    "allCommunes": "Všetky mestá",
+    "profileCount": "Profilov: {count}"
   },
   "favorites": {
     "title": "Moje obľúbené",
@@ -255,7 +258,10 @@
       "savedCheckbox": "Uložil(a) som si tieto kódy na bezpečné miesto.",
       "continueButton": "Pokračovať",
       "fileHeader": "Opensex — obnovovacie kódy (jednorazové)"
-    }
+    },
+    "houseManagedNotice": "Tento účet spravuje tvoj podnik: nemôže používať priestor pre nezávislé. Prihlás sa cez stránku pre profesionálky.",
+    "houseManagedGoToSpace": "Prejsť do môjho priestoru",
+    "houseManagedGoToLogin": "Prihlásenie pre profesionálky"
   },
   "account": {
     "pageTitles": {
@@ -516,11 +522,47 @@
     }
   },
   "attributes": {
-    "hair": { "BLONDE": "Blond", "BROWN": "Hnedé", "BLACK": "Čierne", "RED": "Ryšavé", "GREY": "Sivé", "OTHER": "Iné" },
-    "eye": { "BLUE": "Modré", "GREEN": "Zelené", "BROWN": "Hnedé", "HAZEL": "Orieškové", "GREY": "Sivé", "BLACK": "Čierne", "OTHER": "Iné" },
-    "skin": { "FAIR": "Veľmi svetlá", "LIGHT": "Svetlá", "MEDIUM": "Stredná", "OLIVE": "Olivová", "TAN": "Opálená", "BROWN": "Tmavá", "DARK": "Veľmi tmavá" },
-    "gender": { "FEMALE": "Žena", "MALE": "Muž", "TRANS_WOMAN": "Trans žena", "TRANS_MAN": "Trans muž", "NON_BINARY": "Nebinárna osoba" },
-    "bodyType": { "SLIM": "Štíhla", "ATHLETIC": "Športová", "AVERAGE": "Priemerná", "CURVY": "Plnoštíhla", "PLUS_SIZE": "Plná", "MUSCULAR": "Svalnatá" }
+    "hair": {
+      "BLONDE": "Blond",
+      "BROWN": "Hnedé",
+      "BLACK": "Čierne",
+      "RED": "Ryšavé",
+      "GREY": "Sivé",
+      "OTHER": "Iné"
+    },
+    "eye": {
+      "BLUE": "Modré",
+      "GREEN": "Zelené",
+      "BROWN": "Hnedé",
+      "HAZEL": "Orieškové",
+      "GREY": "Sivé",
+      "BLACK": "Čierne",
+      "OTHER": "Iné"
+    },
+    "skin": {
+      "FAIR": "Veľmi svetlá",
+      "LIGHT": "Svetlá",
+      "MEDIUM": "Stredná",
+      "OLIVE": "Olivová",
+      "TAN": "Opálená",
+      "BROWN": "Tmavá",
+      "DARK": "Veľmi tmavá"
+    },
+    "gender": {
+      "FEMALE": "Žena",
+      "MALE": "Muž",
+      "TRANS_WOMAN": "Trans žena",
+      "TRANS_MAN": "Trans muž",
+      "NON_BINARY": "Nebinárna osoba"
+    },
+    "bodyType": {
+      "SLIM": "Štíhla",
+      "ATHLETIC": "Športová",
+      "AVERAGE": "Priemerná",
+      "CURVY": "Plnoštíhla",
+      "PLUS_SIZE": "Plná",
+      "MUSCULAR": "Svalnatá"
+    }
   },
   "profileEditor": {
     "titleManager": "Upraviť profil",
@@ -624,7 +666,10 @@
       "passwordLabel": "Heslo",
       "passwordPlaceholder": "Minimálne 12 znakov",
       "createButton": "Vytvoriť prístup"
-    }
+    },
+    "saveAll": "Uložiť",
+    "unsavedChanges": "Neuložené zmeny",
+    "photosSavedImmediately": "Fotky sa uložia hneď po pridaní; všetko ostatné týmto tlačidlom."
   },
   "photoManager": {
     "sectionTitle": "Fotky ({count}/12)",
@@ -817,5 +862,20 @@
       "emptyPayments": "Žiadne platby.",
       "paymentsCaption": "Platby"
     }
+  },
+  "location": {
+    "title": "Lokalita",
+    "hint": "Zadaj mesto alebo PSČ: departement sa vyplní automaticky a zviditeľní ťa vo vyhľadávaní.",
+    "cityLabel": "Mesto",
+    "cityPlaceholder": "Napr. Colombes alebo 92700",
+    "noResult": "Žiadne zodpovedajúce mesto.",
+    "pickFromList": "Vyber svoje mesto zo zoznamu.",
+    "departementLabel": "Departement",
+    "departementPlaceholder": "Odvodené z mesta",
+    "addressLabel": "Adresa (nepovinné)",
+    "addressPublicLabel": "Zobraziť adresu verejne",
+    "save": "Uložiť",
+    "saved": "Lokalita uložená.",
+    "hintHouse": "Zadaj mesto alebo PSČ: departement sa vyplní automaticky. Po nastavení toto mesto nahradí mesto podniku vo vyhľadávaní aj v profile."
   }
 }

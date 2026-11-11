@@ -17,8 +17,8 @@
     "searchCloseAriaLabel": "Zoeken sluiten",
     "searchPlaceholder": "Zoek een stad of regio",
     "searchAriaLabel": "Zoeken op stad of regio",
-    "searchNotFoundTitle": "Geen regio komt overeen",
-    "searchNotFoundAnnounce": "Geen regio komt overeen met je zoekopdracht."
+    "searchNotFoundTitle": "Geen overeenkomende stad of departement",
+    "searchNotFoundAnnounce": "Geen stad of departement komt overeen met je zoekopdracht."
   },
   "footer": {
     "tagline": "De professionals van de partnerhuizen, zonder account aan te maken.",
@@ -121,7 +121,10 @@
     "filtersButton": "Filters",
     "clearButton": "Wissen",
     "resetButton": "Herstellen",
-    "applyButton": "Toepassen"
+    "applyButton": "Toepassen",
+    "communeLabel": "Stad",
+    "allCommunes": "Alle steden",
+    "profileCount": "{count} profiel(en)"
   },
   "favorites": {
     "title": "Mijn favorieten",
@@ -255,7 +258,10 @@
       "savedCheckbox": "Ik heb deze codes op een veilige plek bewaard.",
       "continueButton": "Doorgaan",
       "fileHeader": "Opensex — herstelcodes (eenmalig gebruik)"
-    }
+    },
+    "houseManagedNotice": "Dit account wordt beheerd door je huis: het kan de ruimte voor zelfstandigen niet gebruiken. Log in via de pagina voor professionals.",
+    "houseManagedGoToSpace": "Naar mijn ruimte",
+    "houseManagedGoToLogin": "Inloggen professionals"
   },
   "account": {
     "pageTitles": {
@@ -516,11 +522,47 @@
     }
   },
   "attributes": {
-    "hair": { "BLONDE": "Blond", "BROWN": "Kastanjebruin", "BLACK": "Zwart", "RED": "Rood", "GREY": "Grijs", "OTHER": "Anders" },
-    "eye": { "BLUE": "Blauw", "GREEN": "Groen", "BROWN": "Bruin", "HAZEL": "Hazelnootbruin", "GREY": "Grijs", "BLACK": "Zwart", "OTHER": "Anders" },
-    "skin": { "FAIR": "Zeer licht", "LIGHT": "Licht", "MEDIUM": "Medium", "OLIVE": "Olijfkleurig", "TAN": "Getint", "BROWN": "Bruin", "DARK": "Donker" },
-    "gender": { "FEMALE": "Vrouw", "MALE": "Man", "TRANS_WOMAN": "Transvrouw", "TRANS_MAN": "Transman", "NON_BINARY": "Non-binair" },
-    "bodyType": { "SLIM": "Slank", "ATHLETIC": "Atletisch", "AVERAGE": "Gemiddeld", "CURVY": "Curvy", "PLUS_SIZE": "Grote maat", "MUSCULAR": "Gespierd" }
+    "hair": {
+      "BLONDE": "Blond",
+      "BROWN": "Kastanjebruin",
+      "BLACK": "Zwart",
+      "RED": "Rood",
+      "GREY": "Grijs",
+      "OTHER": "Anders"
+    },
+    "eye": {
+      "BLUE": "Blauw",
+      "GREEN": "Groen",
+      "BROWN": "Bruin",
+      "HAZEL": "Hazelnootbruin",
+      "GREY": "Grijs",
+      "BLACK": "Zwart",
+      "OTHER": "Anders"
+    },
+    "skin": {
+      "FAIR": "Zeer licht",
+      "LIGHT": "Licht",
+      "MEDIUM": "Medium",
+      "OLIVE": "Olijfkleurig",
+      "TAN": "Getint",
+      "BROWN": "Bruin",
+      "DARK": "Donker"
+    },
+    "gender": {
+      "FEMALE": "Vrouw",
+      "MALE": "Man",
+      "TRANS_WOMAN": "Transvrouw",
+      "TRANS_MAN": "Transman",
+      "NON_BINARY": "Non-binair"
+    },
+    "bodyType": {
+      "SLIM": "Slank",
+      "ATHLETIC": "Atletisch",
+      "AVERAGE": "Gemiddeld",
+      "CURVY": "Curvy",
+      "PLUS_SIZE": "Grote maat",
+      "MUSCULAR": "Gespierd"
+    }
   },
   "profileEditor": {
     "titleManager": "Profiel bewerken",
@@ -624,7 +666,10 @@
       "passwordLabel": "Wachtwoord",
       "passwordPlaceholder": "Minimaal 12 tekens",
       "createButton": "Toegang aanmaken"
-    }
+    },
+    "saveAll": "Opslaan",
+    "unsavedChanges": "Niet-opgeslagen wijzigingen",
+    "photosSavedImmediately": "Foto’s worden meteen bij het toevoegen opgeslagen; al het andere met deze knop."
   },
   "photoManager": {
     "sectionTitle": "Foto's ({count}/12)",
@@ -817,5 +862,20 @@
       "emptyPayments": "Geen betalingen.",
       "paymentsCaption": "Betalingen"
     }
+  },
+  "location": {
+    "title": "Locatie",
+    "hint": "Typ je stad of postcode: je departement wordt automatisch ingevuld en maakt je zichtbaar in de zoekresultaten.",
+    "cityLabel": "Stad",
+    "cityPlaceholder": "Bijv. Colombes of 92700",
+    "noResult": "Geen overeenkomende stad.",
+    "pickFromList": "Kies je stad uit de lijst.",
+    "departementLabel": "Departement",
+    "departementPlaceholder": "Afgeleid van de stad",
+    "addressLabel": "Adres (optioneel)",
+    "addressPublicLabel": "Adres openbaar tonen",
+    "save": "Opslaan",
+    "saved": "Locatie opgeslagen.",
+    "hintHouse": "Typ de stad of postcode: het departement wordt automatisch ingevuld. Eenmaal ingesteld vervangt deze stad die van het huis in de zoekresultaten en op het profiel."
   }
 }

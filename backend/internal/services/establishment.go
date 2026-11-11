@@ -36,6 +36,7 @@ type EstablishmentDetail struct {
 	Contacts      []models.EstablishmentContact
 	Region        *models.Region
 	City          *models.Region
+	Commune       *models.Commune
 }
 
 func (s *EstablishmentService) detail(ctx context.Context, e *models.Establishment) (*EstablishmentDetail, error) {
@@ -56,6 +57,15 @@ func (s *EstablishmentService) detail(ctx context.Context, e *models.Establishme
 	if e.CityID != nil {
 		if r, ok := regs[*e.CityID]; ok {
 			d.City = &r
+		}
+	}
+	if e.CommuneID != nil {
+		cm, err := s.Repos.Taxonomy.CommuneByID(ctx, *e.CommuneID)
+		if err != nil && !database.IsNotFound(err) {
+			return nil, apperr.Internal(err)
+		}
+		if err == nil {
+			d.Commune = cm
 		}
 	}
 	return d, nil
@@ -138,12 +148,44 @@ func (s *EstablishmentService) Update(ctx context.Context, actor *rbac.Actor, in
 		}
 		e.DisplayName, e.LegalName, e.Description = displayName, legalName, description
 		e.OpeningHours = models.JSON(hours)
+		// A commune pins the département: picking another one by hand drops it.
+		if !sameID(e.CityID, in.CityID) {
+			e.CommuneID = nil
+		}
 		e.RegionID, e.CityID = in.RegionID, in.CityID
 		e.Address, e.AddressPublic = address, in.AddressPublic && address != nil
 		if err := s.Repos.Establishments.Save(ctx, e); err != nil {
 			return apperr.Internal(err)
 		}
 
+		out, err = s.detail(ctx, e)
+		return err
+	})
+	return out, err
+}
+
+func sameID(a, b *uuid.UUID) bool {
+	return (a == nil && b == nil) || (a != nil && b != nil && *a == *b)
+}
+
+// UpdateLocation sets the commune and the address; the département and the
+// région are derived from the commune, never sent by the client.
+func (s *EstablishmentService) UpdateLocation(ctx context.Context, actor *rbac.Actor, in LocationInput) (*EstablishmentDetail, error) {
+	loc, err := s.resolveLocation(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	var out *EstablishmentDetail
+	err = s.tx(ctx, func(ctx context.Context) error {
+		e, err := s.Repos.Establishments.ByIDForUpdate(ctx, actor.EstablishmentID)
+		if err != nil {
+			return apperr.NotFound("establishment")
+		}
+		e.CommuneID, e.CityID, e.RegionID = loc.CommuneID, loc.CityID, loc.RegionID
+		e.Address, e.AddressPublic = loc.Address, loc.AddressPublic
+		if err := s.Repos.Establishments.Save(ctx, e); err != nil {
+			return apperr.Internal(err)
+		}
 		out, err = s.detail(ctx, e)
 		return err
 	})

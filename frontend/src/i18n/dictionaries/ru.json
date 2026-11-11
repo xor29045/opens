@@ -17,8 +17,8 @@
     "searchCloseAriaLabel": "Закрыть поиск",
     "searchPlaceholder": "Найти город или департамент",
     "searchAriaLabel": "Поиск по городу или департаменту",
-    "searchNotFoundTitle": "Департамент не найден",
-    "searchNotFoundAnnounce": "Ни один департамент не соответствует запросу."
+    "searchNotFoundTitle": "Город или департамент не найден",
+    "searchNotFoundAnnounce": "По твоему запросу не найдено ни города, ни департамента."
   },
   "footer": {
     "tagline": "Специалисты партнёрских заведений, без создания аккаунта.",
@@ -121,7 +121,10 @@
     "filtersButton": "Фильтры",
     "clearButton": "Очистить",
     "resetButton": "Сбросить",
-    "applyButton": "Применить"
+    "applyButton": "Применить",
+    "communeLabel": "Город",
+    "allCommunes": "Все города",
+    "profileCount": "Профилей: {count}"
   },
   "favorites": {
     "title": "Мои избранные",
@@ -255,7 +258,10 @@
       "savedCheckbox": "Я сохранил(а) эти коды в надёжном месте.",
       "continueButton": "Продолжить",
       "fileHeader": "Opensex — коды восстановления (одноразовые)"
-    }
+    },
+    "houseManagedNotice": "Этот аккаунт ведёт твой салон: он не может использовать раздел для независимых. Войди через страницу для профессионалок.",
+    "houseManagedGoToSpace": "Перейти в мой раздел",
+    "houseManagedGoToLogin": "Вход для профессионалок"
   },
   "account": {
     "pageTitles": {
@@ -516,11 +522,47 @@
     }
   },
   "attributes": {
-    "hair": { "BLONDE": "Блонд", "BROWN": "Каштановые", "BLACK": "Чёрные", "RED": "Рыжие", "GREY": "Седые", "OTHER": "Другое" },
-    "eye": { "BLUE": "Голубые", "GREEN": "Зелёные", "BROWN": "Карие", "HAZEL": "Ореховые", "GREY": "Серые", "BLACK": "Чёрные", "OTHER": "Другое" },
-    "skin": { "FAIR": "Очень светлая", "LIGHT": "Светлая", "MEDIUM": "Средняя", "OLIVE": "Оливковая", "TAN": "Загорелая", "BROWN": "Тёмная", "DARK": "Очень тёмная" },
-    "gender": { "FEMALE": "Женщина", "MALE": "Мужчина", "TRANS_WOMAN": "Трансгендерная женщина", "TRANS_MAN": "Трансгендерный мужчина", "NON_BINARY": "Небинарная персона" },
-    "bodyType": { "SLIM": "Стройное", "ATHLETIC": "Спортивное", "AVERAGE": "Среднее", "CURVY": "Пышное", "PLUS_SIZE": "Полное", "MUSCULAR": "Мускулистое" }
+    "hair": {
+      "BLONDE": "Блонд",
+      "BROWN": "Каштановые",
+      "BLACK": "Чёрные",
+      "RED": "Рыжие",
+      "GREY": "Седые",
+      "OTHER": "Другое"
+    },
+    "eye": {
+      "BLUE": "Голубые",
+      "GREEN": "Зелёные",
+      "BROWN": "Карие",
+      "HAZEL": "Ореховые",
+      "GREY": "Серые",
+      "BLACK": "Чёрные",
+      "OTHER": "Другое"
+    },
+    "skin": {
+      "FAIR": "Очень светлая",
+      "LIGHT": "Светлая",
+      "MEDIUM": "Средняя",
+      "OLIVE": "Оливковая",
+      "TAN": "Загорелая",
+      "BROWN": "Тёмная",
+      "DARK": "Очень тёмная"
+    },
+    "gender": {
+      "FEMALE": "Женщина",
+      "MALE": "Мужчина",
+      "TRANS_WOMAN": "Трансгендерная женщина",
+      "TRANS_MAN": "Трансгендерный мужчина",
+      "NON_BINARY": "Небинарная персона"
+    },
+    "bodyType": {
+      "SLIM": "Стройное",
+      "ATHLETIC": "Спортивное",
+      "AVERAGE": "Среднее",
+      "CURVY": "Пышное",
+      "PLUS_SIZE": "Полное",
+      "MUSCULAR": "Мускулистое"
+    }
   },
   "profileEditor": {
     "titleManager": "Редактировать анкету",
@@ -624,7 +666,10 @@
       "passwordLabel": "Пароль",
       "passwordPlaceholder": "Минимум 12 символов",
       "createButton": "Создать доступ"
-    }
+    },
+    "saveAll": "Сохранить",
+    "unsavedChanges": "Есть несохранённые изменения",
+    "photosSavedImmediately": "Фото сохраняются сразу при добавлении; всё остальное — этой кнопкой."
   },
   "photoManager": {
     "sectionTitle": "Фото ({count}/12)",
@@ -817,5 +862,20 @@
       "emptyPayments": "Нет платежей.",
       "paymentsCaption": "Платежи"
     }
+  },
+  "location": {
+    "title": "Местоположение",
+    "hint": "Введи город или почтовый индекс: департамент заполнится автоматически и сделает тебя видимой в поиске.",
+    "cityLabel": "Город",
+    "cityPlaceholder": "Напр. Colombes или 92700",
+    "noResult": "Город не найден.",
+    "pickFromList": "Выбери город из списка.",
+    "departementLabel": "Департамент",
+    "departementPlaceholder": "Определяется по городу",
+    "addressLabel": "Адрес (необязательно)",
+    "addressPublicLabel": "Показывать адрес публично",
+    "save": "Сохранить",
+    "saved": "Местоположение сохранено.",
+    "hintHouse": "Введи город или почтовый индекс: департамент заполнится автоматически. После этого этот город заменяет город салона в поиске и в профиле."
   }
 }

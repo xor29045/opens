@@ -1,7 +1,10 @@
 import type { components } from '../../lib/api/schema';
 
 export type ProfileCard = components['schemas']['ProfileCard'];
-export type PublicProfile = components['schemas']['PublicProfile'];
+// `location` is declared here until schema.d.ts is regenerated (npm run api:types).
+export type PublicProfile = components['schemas']['PublicProfile'] & {
+  location?: { commune: string; postal_code: string; address: string | null } | null;
+};
 export type PublicEstablishment = components['schemas']['PublicEstablishment'];
 
 /** Labels for contact types (display only). */

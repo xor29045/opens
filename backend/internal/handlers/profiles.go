@@ -154,6 +154,24 @@ func contactInputs(req dto.ContactsRequest) []services.ContactInput {
 	return in
 }
 
+func (h *Handler) UpdateProfileLocation(c *gin.Context) {
+	id, valid := profileID(c)
+	if !valid {
+		return
+	}
+	var req dto.LocationRequest
+	if !h.bind(c, &req) {
+		return
+	}
+	d, err := h.Svc.Profiles.UpdateLocation(c.Request.Context(), actor(c), id, services.LocationInput{
+		CommuneID: req.CommuneID, Address: req.Address, AddressPublic: req.AddressPublic})
+	if err != nil {
+		fail(c, err)
+		return
+	}
+	h.renderProfile(c, http.StatusOK, d)
+}
+
 func (h *Handler) ReplaceProfileContacts(c *gin.Context) {
 	id, valid := profileID(c)
 	if !valid {

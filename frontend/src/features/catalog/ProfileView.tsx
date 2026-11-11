@@ -82,7 +82,20 @@ function Contacts({ p }: { p: PublicProfile }) {
   );
 }
 
-export function ProfileInner({ profile: p }: { profile: PublicProfile }) {
+function Location({ p, muted = false }: { p: PublicProfile; muted?: boolean }) {
+  const city = p.location ? `${p.location.commune} (${p.location.postal_code})` : null;
+  const departement = p.establishment.city?.name;
+  if (!city && !departement) return null;
+  return (
+    <Stack gap="0.5" fontSize={muted ? 'sm' : undefined} color={muted ? 'fg.muted' : undefined}>
+      <Text>{[city, departement].filter(Boolean).join(' · ')}</Text>
+      {p.location?.address && <Text>{p.location.address}</Text>}
+    </Stack>
+  );
+}
+
+/** `preview`: the professional's own preview, where adding herself to favorites makes no sense. */
+export function ProfileInner({ profile: p, preview = false }: { profile: PublicProfile; preview?: boolean }) {
   const t = useT();
   const [active, setActive] = useState(0);
   const photos = p.photos;
@@ -129,7 +142,7 @@ export function ProfileInner({ profile: p }: { profile: PublicProfile }) {
         <Stack gap="4">
           <Heading size="4xl" fontWeight="500">{p.display_name}</Heading>
           {p.headline && <Text fontSize="lg">{p.headline}</Text>}
-          <FavoriteButton p={p} />
+          {!preview && <FavoriteButton p={p} />}
           {p.categories.length > 0 && (
             <Section title={t('profile.sectionServices')}>
               <HStack wrap="wrap" gap="2">
@@ -151,14 +164,14 @@ export function ProfileInner({ profile: p }: { profile: PublicProfile }) {
           </Section>
           <Section title={t('profile.sectionContacts')}><Contacts p={p} /></Section>
           {p.establishment.independent ? (
-            p.establishment.city && (
-              <Section title={t('profile.sectionLocation')}><Text>{p.establishment.city.name}</Text></Section>
+            (p.location || p.establishment.city) && (
+              <Section title={t('profile.sectionLocation')}><Location p={p} /></Section>
             )
           ) : (
             <Section title={t('profile.sectionEstablishment')}>
               <Stack gap="1">
                 <Link href={`/etablissements/${p.establishment.slug}`} fontWeight="semibold">{p.establishment.display_name}</Link>
-                {p.establishment.city && <Text fontSize="sm" color="fg.muted">{p.establishment.city.name}</Text>}
+                <Location p={p} muted />
               </Stack>
             </Section>
           )}

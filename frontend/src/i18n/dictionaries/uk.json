@@ -17,8 +17,8 @@
     "searchCloseAriaLabel": "Закрити пошук",
     "searchPlaceholder": "Знайти місто чи департамент",
     "searchAriaLabel": "Пошук за містом або департаментом",
-    "searchNotFoundTitle": "Департамент не знайдено",
-    "searchNotFoundAnnounce": "Жоден департамент не відповідає запиту."
+    "searchNotFoundTitle": "Місто чи департамент не знайдено",
+    "searchNotFoundAnnounce": "За твоїм запитом не знайдено ні міста, ні департаменту."
   },
   "footer": {
     "tagline": "Фахівці партнерських закладів, без створення облікового запису.",
@@ -121,7 +121,10 @@
     "filtersButton": "Фільтри",
     "clearButton": "Очистити",
     "resetButton": "Скинути",
-    "applyButton": "Застосувати"
+    "applyButton": "Застосувати",
+    "communeLabel": "Місто",
+    "allCommunes": "Усі міста",
+    "profileCount": "Профілів: {count}"
   },
   "favorites": {
     "title": "Мої обрані",
@@ -255,7 +258,10 @@
       "savedCheckbox": "Я зберіг(ла) ці коди в надійному місці.",
       "continueButton": "Продовжити",
       "fileHeader": "Opensex — коди відновлення (одноразові)"
-    }
+    },
+    "houseManagedNotice": "Цей акаунт веде твій салон: він не може користуватися розділом для незалежних. Увійди через сторінку для професіоналок.",
+    "houseManagedGoToSpace": "Перейти до мого розділу",
+    "houseManagedGoToLogin": "Вхід для професіоналок"
   },
   "account": {
     "pageTitles": {
@@ -516,11 +522,47 @@
     }
   },
   "attributes": {
-    "hair": { "BLONDE": "Блонд", "BROWN": "Каштанове", "BLACK": "Чорне", "RED": "Руде", "GREY": "Сиве", "OTHER": "Інше" },
-    "eye": { "BLUE": "Голубі", "GREEN": "Зелені", "BROWN": "Карі", "HAZEL": "Горіхові", "GREY": "Сірі", "BLACK": "Чорні", "OTHER": "Інше" },
-    "skin": { "FAIR": "Дуже світла", "LIGHT": "Світла", "MEDIUM": "Середня", "OLIVE": "Оливкова", "TAN": "Загоріла", "BROWN": "Темна", "DARK": "Дуже темна" },
-    "gender": { "FEMALE": "Жінка", "MALE": "Чоловік", "TRANS_WOMAN": "Трансгендерна жінка", "TRANS_MAN": "Трансгендерний чоловік", "NON_BINARY": "Небінарна особа" },
-    "bodyType": { "SLIM": "Струнка", "ATHLETIC": "Спортивна", "AVERAGE": "Середня", "CURVY": "Пишна", "PLUS_SIZE": "Повна", "MUSCULAR": "Мускулиста" }
+    "hair": {
+      "BLONDE": "Блонд",
+      "BROWN": "Каштанове",
+      "BLACK": "Чорне",
+      "RED": "Руде",
+      "GREY": "Сиве",
+      "OTHER": "Інше"
+    },
+    "eye": {
+      "BLUE": "Голубі",
+      "GREEN": "Зелені",
+      "BROWN": "Карі",
+      "HAZEL": "Горіхові",
+      "GREY": "Сірі",
+      "BLACK": "Чорні",
+      "OTHER": "Інше"
+    },
+    "skin": {
+      "FAIR": "Дуже світла",
+      "LIGHT": "Світла",
+      "MEDIUM": "Середня",
+      "OLIVE": "Оливкова",
+      "TAN": "Загоріла",
+      "BROWN": "Темна",
+      "DARK": "Дуже темна"
+    },
+    "gender": {
+      "FEMALE": "Жінка",
+      "MALE": "Чоловік",
+      "TRANS_WOMAN": "Трансгендерна жінка",
+      "TRANS_MAN": "Трансгендерний чоловік",
+      "NON_BINARY": "Небінарна особа"
+    },
+    "bodyType": {
+      "SLIM": "Струнка",
+      "ATHLETIC": "Спортивна",
+      "AVERAGE": "Середня",
+      "CURVY": "Пишна",
+      "PLUS_SIZE": "Повна",
+      "MUSCULAR": "Мускулиста"
+    }
   },
   "profileEditor": {
     "titleManager": "Редагувати анкету",
@@ -624,7 +666,10 @@
       "passwordLabel": "Пароль",
       "passwordPlaceholder": "Мінімум 12 символів",
       "createButton": "Створити доступ"
-    }
+    },
+    "saveAll": "Зберегти",
+    "unsavedChanges": "Є незбережені зміни",
+    "photosSavedImmediately": "Фото зберігаються одразу після додавання; усе інше — цією кнопкою."
   },
   "photoManager": {
     "sectionTitle": "Фото ({count}/12)",
@@ -817,5 +862,20 @@
       "emptyPayments": "Немає платежів.",
       "paymentsCaption": "Платежі"
     }
+  },
+  "location": {
+    "title": "Місцезнаходження",
+    "hint": "Введи місто або поштовий індекс: департамент заповниться автоматично і зробить тебе видимою в пошуку.",
+    "cityLabel": "Місто",
+    "cityPlaceholder": "Напр. Colombes або 92700",
+    "noResult": "Місто не знайдено.",
+    "pickFromList": "Обери місто зі списку.",
+    "departementLabel": "Департамент",
+    "departementPlaceholder": "Визначається за містом",
+    "addressLabel": "Адреса (необов’язково)",
+    "addressPublicLabel": "Показувати адресу публічно",
+    "save": "Зберегти",
+    "saved": "Місцезнаходження збережено.",
+    "hintHouse": "Введи місто або поштовий індекс: департамент заповниться автоматично. Після цього це місто замінює місто салону в пошуку та в профілі."
   }
 }

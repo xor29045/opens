@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { useForm, type SubmitHandler } from 'react-hook-form';
+import { useEffect, useState, type FormEvent } from 'react';
+import { useForm } from 'react-hook-form';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useStore } from '@nanostores/react';
 import { z } from 'zod';
@@ -14,6 +14,7 @@ import { reasonLabel } from '../../lib/format';
 import { sessionAtom } from '../../lib/auth/session';
 import { profileBase, profileLabels, contactTypes, visibilities, type Profile, type Category, type Contact } from './profileApi';
 import PhotoManager from './PhotoManager';
+import { LocationSection, locationBody, locationPending, sameLocation, useLocationSource, type LocationValue } from './LocationCard';
 import { bodyTypes, eyeColors, genders, hairColors, skinTones } from '../../lib/attributes';
 import { RoseIcon } from '../../components/Rose';
 import { useT } from '../../i18n/useT';
@@ -65,6 +66,16 @@ function extraFrom(v: FormValues): Record<string, string> {
   return out;
 }
 
+type RateRow = { label: string; duration: string; price: string };
+type ContactRow = { type: Contact['type']; value: string; visibility: Contact['visibility'] };
+
+const ratesOf = (p: Profile): RateRow[] =>
+  p.rates.map((r) => ({ label: r.label, duration: r.duration_minutes ? String(r.duration_minutes) : '', price: String(r.amount_cents / 100) }));
+const contactsOf = (p: Profile): ContactRow[] => p.contacts.map((c) => ({ type: c.type, value: c.value, visibility: c.visibility }));
+const categoriesOf = (p: Profile) => p.categories.map((c) => c.id);
+const sameJSON = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+const sameSet = (a: string[], b: string[]) => sameJSON([...a].sort(), [...b].sort());
+
 function ProfileForm({ mode, id, profile }: { mode: 'manager' | 'professional'; id?: string; profile: Profile }) {
   const t = useT();
   const independent = !!useStore(sessionAtom).user?.independent;
@@ -72,38 +83,127 @@ function ProfileForm({ mode, id, profile }: { mode: 'manager' | 'professional'; 
   const base = profileBase(mode, id);
   const key = ['profile', mode, id ?? 'me'];
   const refresh = () => qc.invalidateQueries({ queryKey: key });
+
+  // Each block keeps its own state and the value last saved; only the blocks
+  // that changed are sent by the single "Save" button.
+  const form = useForm<FormValues>({ defaultValues: toForm(profile), resolver: zodResolver(profileSchema) });
+  const { register, reset, setError, trigger, getValues, formState: { errors, isDirty } } = form;
+  const [rates, setRates] = useState(() => ratesOf(profile));
+  const [savedRates, setSavedRates] = useState(rates);
+  const [categories, setCategories] = useState(() => categoriesOf(profile));
+  const [savedCategories, setSavedCategories] = useState(categories);
+  const [contacts, setContacts] = useState(() => contactsOf(profile));
+  const [savedContacts, setSavedContacts] = useState(contacts);
+  const source = useLocationSource(mode, id, independent, profile);
+  const [location, setLocation] = useState<LocationValue | null>(source.initial);
+  const [savedLocation, setSavedLocation] = useState<LocationValue | null>(source.initial);
+  // An independent's location loads with her establishment, after the profile.
+  useEffect(() => {
+    if (!location && source.initial) {
+      setLocation(source.initial);
+      setSavedLocation(source.initial);
+    }
+  }, [source.initial, location]);
+
+  const [errorsBy, setErrorsBy] = useState<Partial<Record<'rates' | 'categories' | 'contacts' | 'location', string>>>({});
+  const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState<string | null>(null);
   const [serverError, setServerError] = useState<string | null>(null);
 
-  const form = useForm<FormValues>({ defaultValues: toForm(profile), resolver: zodResolver(profileSchema) });
-  const { register, handleSubmit, reset, setError, formState: { errors, isDirty } } = form;
-  useEffect(() => reset(toForm(profile)), [profile, reset]);
+  const ratesDirty = !sameJSON(rates, savedRates);
+  const categoriesDirty = !sameSet(categories, savedCategories);
+  const contactsDirty = !sameJSON(contacts, savedContacts);
+  const locationDirty = !!location && !!savedLocation && (!sameLocation(location, savedLocation) || locationPending(location));
+  const dirty = isDirty || ratesDirty || categoriesDirty || contactsDirty || locationDirty;
 
-  const save: SubmitHandler<FormValues> = async (v) => {
+  const apiMessage = (e: unknown, fallback: string) => (e instanceof ApiError && e.fields[0] ? messageFor(e.fields[0].code) : fallback);
+
+  const saveAll = async () => {
     setSaved(null);
     setServerError(null);
-    try {
-      await api(base, {
-        method: 'PUT',
-        body: {
-          display_name: v.display_name, headline: v.headline, description: v.description,
-          age: v.age ? Number(v.age) : null, height_cm: v.height_cm ? Number(v.height_cm) : null, weight_kg: v.weight_kg ? Number(v.weight_kg) : null,
-          hair_color: v.hair_color || null, eye_color: v.eye_color || null, body_type: v.body_type || null,
-          languages: v.languages.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean),
-          extra_attributes: extraFrom(v),
-        },
-      });
-      setSaved(t('profileEditor.saved'));
-      refresh();
-    } catch (e) {
-      if (e instanceof ApiError) {
-        for (const f of e.fields) {
-          const name = f.field === 'languages' ? 'languages' : f.field;
-          if (name in toForm(profile)) setError(name as keyof FormValues, { type: f.code, message: f.code });
-        }
-      }
-      setServerError(e instanceof ApiError ? (e.fields.length ? t('profileEditor.checkFields') : e.message) : t('profileEditor.networkError'));
+    const errs: typeof errorsBy = {};
+    // Validate every block before sending anything.
+    const profileValid = !isDirty || (await trigger());
+    if (ratesDirty) {
+      const parsed = rateSchema.safeParse(rates);
+      if (!parsed.success) errs.rates = messageFor(parsed.error.issues[0]?.message ?? '');
     }
+    if (location && locationPending(location)) errs.location = t('location.pickFromList');
+    if (!profileValid || Object.keys(errs).length) {
+      setErrorsBy(errs);
+      setServerError(t('profileEditor.checkFields'));
+      return;
+    }
+
+    setSaving(true);
+    let profileFailed = false;
+    // A failing block keeps its edits; the others are saved anyway.
+    if (isDirty) {
+      const v = getValues();
+      try {
+        await api(base, {
+          method: 'PUT',
+          body: {
+            display_name: v.display_name, headline: v.headline, description: v.description,
+            age: v.age ? Number(v.age) : null, height_cm: v.height_cm ? Number(v.height_cm) : null, weight_kg: v.weight_kg ? Number(v.weight_kg) : null,
+            hair_color: v.hair_color || null, eye_color: v.eye_color || null, body_type: v.body_type || null,
+            languages: v.languages.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean),
+            extra_attributes: extraFrom(v),
+          },
+        });
+        reset(v);
+      } catch (e) {
+        if (e instanceof ApiError) {
+          for (const f of e.fields) if (f.field in v) setError(f.field as keyof FormValues, { type: f.code, message: f.code });
+        }
+        profileFailed = true;
+      }
+    }
+    if (categoriesDirty) {
+      try {
+        await api(`${base}/categories`, { method: 'PUT', body: { category_ids: categories } });
+        setSavedCategories(categories);
+      } catch (e) {
+        errs.categories = apiMessage(e, t('profileEditor.categories.saveError'));
+      }
+    }
+    if (ratesDirty) {
+      try {
+        await api(`${base}/rates`, {
+          method: 'PUT',
+          body: { rates: rates.map((r) => ({
+            label: r.label.trim(), duration_minutes: r.duration ? Number(r.duration) : null,
+            amount_cents: Math.round(Number(r.price.replace(',', '.')) * 100),
+          })) },
+        });
+        setSavedRates(rates);
+      } catch (e) {
+        errs.rates = apiMessage(e, t('profileEditor.rates.saveError'));
+      }
+    }
+    if (contactsDirty) {
+      const kept = contacts.filter((r) => r.value.trim());
+      try {
+        await api(`${base}/contacts`, { method: 'PUT', body: { contacts: kept } });
+        setContacts(kept);
+        setSavedContacts(kept);
+      } catch (e) {
+        errs.contacts = apiMessage(e, t('profileEditor.contacts.saveError'));
+      }
+    }
+    if (locationDirty && location) {
+      try {
+        await api(source.saveUrl, { method: 'PUT', body: locationBody(location) });
+        setSavedLocation(location);
+      } catch (e) {
+        errs.location = apiMessage(e, t('profileEditor.networkError'));
+      }
+    }
+    setSaving(false);
+    setErrorsBy(errs);
+    await Promise.all([refresh(), qc.invalidateQueries({ queryKey: ['manager'] })]);
+    if (profileFailed || Object.keys(errs).length) setServerError(t('profileEditor.checkFields'));
+    else setSaved(t('profileEditor.saved'));
   };
 
   return (
@@ -147,142 +247,121 @@ function ProfileForm({ mode, id, profile }: { mode: 'manager' | 'professional'; 
       </Section>
 
       <Section title={t('profileEditor.identitySectionTitle')}>
-        <form onSubmit={handleSubmit(save)} noValidate>
-          <Grid templateColumns={{ base: '1fr', md: '1fr 1fr' }} gap="4">
-            <Field.Root invalid={!!errors.display_name} required>
-              <Field.Label>{t('profileEditor.displayNameLabel')}</Field.Label>
-              <Input {...register('display_name')} maxLength={60} />
-              <FieldError msg={errors.display_name && messageFor(errors.display_name.message ?? '')} />
-            </Field.Root>
-            <Field.Root invalid={!!errors.headline}>
-              <Field.Label>{t('profileEditor.headlineLabel')}</Field.Label>
-              <Input {...register('headline')} maxLength={120} />
-              <FieldError msg={errors.headline && messageFor(errors.headline.message ?? '')} />
-            </Field.Root>
-            <Field.Root invalid={!!errors.age}>
-              <Field.Label>{t('profileEditor.ageLabel')}</Field.Label>
-              <Input type="number" inputMode="numeric" min={18} max={99} {...register('age')} />
-              <FieldError msg={errors.age && messageFor(errors.age.message ?? '')} />
-              <Field.HelperText>{t('profileEditor.ageHelp')}</Field.HelperText>
-            </Field.Root>
-            <Field.Root invalid={!!errors.height_cm}>
-              <Field.Label>{t('profileEditor.heightLabel')}</Field.Label>
-              <Input type="number" inputMode="numeric" {...register('height_cm')} />
-              <FieldError msg={errors.height_cm && messageFor(errors.height_cm.message ?? '')} />
-            </Field.Root>
-            <Field.Root invalid={!!errors.weight_kg}>
-              <Field.Label>{t('profileEditor.weightLabel')}</Field.Label>
-              <Input type="number" inputMode="numeric" {...register('weight_kg')} />
-              <FieldError msg={errors.weight_kg && messageFor(errors.weight_kg.message ?? '')} />
-            </Field.Root>
-            <Field.Root>
-              <Field.Label>{t('profileEditor.hairLabel')}</Field.Label>
-              <NativeSelect.Root><NativeSelect.Field {...register('hair_color')}>
-                <option value="">—</option>
-                {hairColors.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-              </NativeSelect.Field></NativeSelect.Root>
-            </Field.Root>
-            <Field.Root>
-              <Field.Label>{t('profileEditor.eyeLabel')}</Field.Label>
-              <NativeSelect.Root><NativeSelect.Field {...register('eye_color')}>
-                <option value="">—</option>
-                {eyeColors.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-              </NativeSelect.Field></NativeSelect.Root>
-            </Field.Root>
-            <Field.Root>
-              <Field.Label>{t('profileEditor.bodyTypeLabel')}</Field.Label>
-              <NativeSelect.Root><NativeSelect.Field {...register('body_type')}>
-                <option value="">—</option>
-                {bodyTypes.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-              </NativeSelect.Field></NativeSelect.Root>
-            </Field.Root>
-            <Field.Root>
-              <Field.Label>{t('profileEditor.languagesLabel')}</Field.Label>
-              <Input {...register('languages')} placeholder={t('profileEditor.languagesPlaceholder')} />
-            </Field.Root>
-            <Field.Root>
-              <Field.Label>{t('profileEditor.genderLabel')}</Field.Label>
-              <NativeSelect.Root><NativeSelect.Field {...register('gender')}>
-                <option value="">{t('profileEditor.notSpecified')}</option>
-                {genders.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-              </NativeSelect.Field></NativeSelect.Root>
-            </Field.Root>
-            <Field.Root>
-              <Field.Label>{t('profileEditor.skinToneLabel')}</Field.Label>
-              <NativeSelect.Root><NativeSelect.Field {...register('skin_tone')}>
-                <option value="">{t('profileEditor.notSpecifiedFem')}</option>
-                {skinTones.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-              </NativeSelect.Field></NativeSelect.Root>
-            </Field.Root>
-            <Field.Root>
-              <Field.Label>{t('profileEditor.tattoosLabel')}</Field.Label>
-              <NativeSelect.Root><NativeSelect.Field {...register('tattoos')}>
-                <option value="">{t('profileEditor.notSpecified')}</option><option value="true">{t('profileEditor.yes')}</option><option value="false">{t('profileEditor.no')}</option>
-              </NativeSelect.Field></NativeSelect.Root>
-            </Field.Root>
-            <Field.Root>
-              <Field.Label>{t('profileEditor.piercingsLabel')}</Field.Label>
-              <NativeSelect.Root><NativeSelect.Field {...register('piercings')}>
-                <option value="">{t('profileEditor.notSpecified')}</option><option value="true">{t('profileEditor.yes')}</option><option value="false">{t('profileEditor.no')}</option>
-              </NativeSelect.Field></NativeSelect.Root>
-            </Field.Root>
-            <Field.Root>
-              <Field.Label>{t('profileEditor.smokerLabel')}</Field.Label>
-              <NativeSelect.Root><NativeSelect.Field {...register('smoker')}>
-                <option value="">{t('profileEditor.notSpecified')}</option><option value="true">{t('profileEditor.yes')}</option><option value="false">{t('profileEditor.no')}</option>
-              </NativeSelect.Field></NativeSelect.Root>
-            </Field.Root>
-          </Grid>
-          <Field.Root mt="4" invalid={!!errors.description}>
-            <Field.Label>{t('profileEditor.descriptionLabel')}</Field.Label>
-            <Textarea rows={6} {...register('description')} maxLength={5000} />
-            <Field.HelperText>{t('profileEditor.descriptionHelp')}</Field.HelperText>
+        <Grid templateColumns={{ base: '1fr', md: '1fr 1fr' }} gap="4">
+          <Field.Root invalid={!!errors.display_name} required>
+            <Field.Label>{t('profileEditor.displayNameLabel')}</Field.Label>
+            <Input {...register('display_name')} maxLength={60} />
+            <FieldError msg={errors.display_name && messageFor(errors.display_name.message ?? '')} />
           </Field.Root>
-          <HStack mt="4" gap="3">
-            <Button type="submit" colorPalette="brand" disabled={!isDirty} loading={form.formState.isSubmitting}>{t('profileEditor.save')}</Button>
-            {saved && <Text color="success" role="status">{saved}</Text>}
-          </HStack>
-          {serverError && <Text color="danger" role="alert" mt="2">{serverError}</Text>}
-        </form>
+          <Field.Root invalid={!!errors.headline}>
+            <Field.Label>{t('profileEditor.headlineLabel')}</Field.Label>
+            <Input {...register('headline')} maxLength={120} />
+            <FieldError msg={errors.headline && messageFor(errors.headline.message ?? '')} />
+          </Field.Root>
+          <Field.Root invalid={!!errors.age}>
+            <Field.Label>{t('profileEditor.ageLabel')}</Field.Label>
+            <Input type="number" inputMode="numeric" min={18} max={99} {...register('age')} />
+            <FieldError msg={errors.age && messageFor(errors.age.message ?? '')} />
+            <Field.HelperText>{t('profileEditor.ageHelp')}</Field.HelperText>
+          </Field.Root>
+          <Field.Root invalid={!!errors.height_cm}>
+            <Field.Label>{t('profileEditor.heightLabel')}</Field.Label>
+            <Input type="number" inputMode="numeric" {...register('height_cm')} />
+            <FieldError msg={errors.height_cm && messageFor(errors.height_cm.message ?? '')} />
+          </Field.Root>
+          <Field.Root invalid={!!errors.weight_kg}>
+            <Field.Label>{t('profileEditor.weightLabel')}</Field.Label>
+            <Input type="number" inputMode="numeric" {...register('weight_kg')} />
+            <FieldError msg={errors.weight_kg && messageFor(errors.weight_kg.message ?? '')} />
+          </Field.Root>
+          <Field.Root>
+            <Field.Label>{t('profileEditor.hairLabel')}</Field.Label>
+            <NativeSelect.Root><NativeSelect.Field {...register('hair_color')}>
+              <option value="">—</option>
+              {hairColors.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+            </NativeSelect.Field></NativeSelect.Root>
+          </Field.Root>
+          <Field.Root>
+            <Field.Label>{t('profileEditor.eyeLabel')}</Field.Label>
+            <NativeSelect.Root><NativeSelect.Field {...register('eye_color')}>
+              <option value="">—</option>
+              {eyeColors.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+            </NativeSelect.Field></NativeSelect.Root>
+          </Field.Root>
+          <Field.Root>
+            <Field.Label>{t('profileEditor.bodyTypeLabel')}</Field.Label>
+            <NativeSelect.Root><NativeSelect.Field {...register('body_type')}>
+              <option value="">—</option>
+              {bodyTypes.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+            </NativeSelect.Field></NativeSelect.Root>
+          </Field.Root>
+          <Field.Root>
+            <Field.Label>{t('profileEditor.languagesLabel')}</Field.Label>
+            <Input {...register('languages')} placeholder={t('profileEditor.languagesPlaceholder')} />
+          </Field.Root>
+          <Field.Root>
+            <Field.Label>{t('profileEditor.genderLabel')}</Field.Label>
+            <NativeSelect.Root><NativeSelect.Field {...register('gender')}>
+              <option value="">{t('profileEditor.notSpecified')}</option>
+              {genders.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+            </NativeSelect.Field></NativeSelect.Root>
+          </Field.Root>
+          <Field.Root>
+            <Field.Label>{t('profileEditor.skinToneLabel')}</Field.Label>
+            <NativeSelect.Root><NativeSelect.Field {...register('skin_tone')}>
+              <option value="">{t('profileEditor.notSpecifiedFem')}</option>
+              {skinTones.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+            </NativeSelect.Field></NativeSelect.Root>
+          </Field.Root>
+          <Field.Root>
+            <Field.Label>{t('profileEditor.tattoosLabel')}</Field.Label>
+            <NativeSelect.Root><NativeSelect.Field {...register('tattoos')}>
+              <option value="">{t('profileEditor.notSpecified')}</option><option value="true">{t('profileEditor.yes')}</option><option value="false">{t('profileEditor.no')}</option>
+            </NativeSelect.Field></NativeSelect.Root>
+          </Field.Root>
+          <Field.Root>
+            <Field.Label>{t('profileEditor.piercingsLabel')}</Field.Label>
+            <NativeSelect.Root><NativeSelect.Field {...register('piercings')}>
+              <option value="">{t('profileEditor.notSpecified')}</option><option value="true">{t('profileEditor.yes')}</option><option value="false">{t('profileEditor.no')}</option>
+            </NativeSelect.Field></NativeSelect.Root>
+          </Field.Root>
+          <Field.Root>
+            <Field.Label>{t('profileEditor.smokerLabel')}</Field.Label>
+            <NativeSelect.Root><NativeSelect.Field {...register('smoker')}>
+              <option value="">{t('profileEditor.notSpecified')}</option><option value="true">{t('profileEditor.yes')}</option><option value="false">{t('profileEditor.no')}</option>
+            </NativeSelect.Field></NativeSelect.Root>
+          </Field.Root>
+        </Grid>
+        <Field.Root mt="4" invalid={!!errors.description}>
+          <Field.Label>{t('profileEditor.descriptionLabel')}</Field.Label>
+          <Textarea rows={6} {...register('description')} maxLength={5000} />
+          <Field.HelperText>{t('profileEditor.descriptionHelp')}</Field.HelperText>
+        </Field.Root>
       </Section>
 
+      {location && <LocationSection hint={source.hint} value={location} onChange={setLocation} error={errorsBy.location} />}
       <PhotoManager base={base} photos={profile.photos} onChange={refresh} />
-      <RatesSection base={base} rates={profile.rates} onChange={refresh} />
-      <CategoriesSection base={base} selected={profile.categories} onChange={refresh} />
-      <ContactsSection base={base} contacts={profile.contacts} onChange={refresh} />
+      <RatesSection rows={rates} setRows={setRates} error={errorsBy.rates} />
+      <CategoriesSection ids={categories} setIds={setCategories} error={errorsBy.categories} />
+      <ContactsSection rows={contacts} setRows={setContacts} error={errorsBy.contacts} />
       {mode === 'manager' && id && <ManagerLifecycle profile={profile} base={base} onChange={refresh} />}
+
+      <Box as="form" onSubmit={(e: FormEvent) => { e.preventDefault(); void saveAll(); }} noValidate
+        p="4" borderWidth="1px" borderColor="border" borderRadius="xl" bg="bg.subtle">
+        <HStack gap="3" wrap="wrap">
+          <Button type="submit" colorPalette="brand" size="lg" disabled={!dirty || saving} loading={saving}>{t('profileEditor.saveAll')}</Button>
+          {dirty && !saving && <Text fontSize="sm" color="fg.muted">{t('profileEditor.unsavedChanges')}</Text>}
+          {saved && !dirty && <Text color="success" role="status">{saved}</Text>}
+        </HStack>
+        {serverError && <Text color="danger" role="alert" mt="2">{serverError}</Text>}
+        <Text fontSize="xs" color="fg.muted" mt="2">{t('profileEditor.photosSavedImmediately')}</Text>
+      </Box>
     </Stack>
   );
 }
 
-function RatesSection({ base, rates, onChange }: { base: string; rates: Profile['rates']; onChange: () => void }) {
+function RatesSection({ rows, setRows, error }: { rows: RateRow[]; setRows: (r: RateRow[]) => void; error?: string }) {
   const t = useT();
-  const [rows, setRows] = useState(() => rates.map((r) => ({ label: r.label, duration: r.duration_minutes ? String(r.duration_minutes) : '', price: String(r.amount_cents / 100) })));
-  const [error, setError] = useState<string | null>(null);
-  const [saved, setSaved] = useState(false);
-  useEffect(() => setRows(rates.map((r) => ({ label: r.label, duration: r.duration_minutes ? String(r.duration_minutes) : '', price: String(r.amount_cents / 100) }))), [rates]);
-  const save = async () => {
-    setError(null);
-    setSaved(false);
-    const parsed = rateSchema.safeParse(rows);
-    if (!parsed.success) {
-      setError(messageFor(parsed.error.issues[0]?.message ?? ''));
-      return;
-    }
-    try {
-      await api(`${base}/rates`, {
-        method: 'PUT',
-        body: { rates: rows.map((r) => ({
-          label: r.label.trim(), duration_minutes: r.duration ? Number(r.duration) : null,
-          amount_cents: Math.round(Number(r.price.replace(',', '.')) * 100),
-        })) },
-      });
-      setSaved(true);
-      onChange();
-    } catch (e) {
-      setError(e instanceof ApiError && e.fields[0] ? messageFor(e.fields[0].code) : t('profileEditor.rates.saveError'));
-    }
-  };
   return (
     <Section title={t('profileEditor.rates.sectionTitle')} action={<Button size="xs" variant="outline" onClick={() => setRows([...rows, { label: '', duration: '', price: '' }])} disabled={rows.length >= 15}>{t('profileEditor.rates.addButton')}</Button>}>
       <Stack gap="3">
@@ -304,31 +383,15 @@ function RatesSection({ base, rates, onChange }: { base: string; rates: Profile[
             <Button size="sm" variant="ghost" aria-label={t('profileEditor.rates.removeAriaLabel', { index: i + 1 })} onClick={() => setRows(rows.filter((_, j) => j !== i))}>{t('profileEditor.rates.removeButton')}</Button>
           </HStack>
         ))}
-        <HStack>
-          <Button size="sm" colorPalette="brand" onClick={save}>{t('profileEditor.rates.saveButton')}</Button>
-          {saved && <Text color="success" role="status">{t('profileEditor.rates.saved')}</Text>}
-        </HStack>
         {error && <Text color="danger" role="alert">{error}</Text>}
       </Stack>
     </Section>
   );
 }
 
-function CategoriesSection({ base, selected, onChange }: { base: string; selected: Category[]; onChange: () => void }) {
+function CategoriesSection({ ids, setIds, error }: { ids: string[]; setIds: (ids: string[]) => void; error?: string }) {
   const t = useT();
   const all = useQuery({ queryKey: ['categories'], queryFn: ({ signal }) => api<{ items: Category[] }>('/categories', { auth: false, signal }) });
-  const [ids, setIds] = useState<string[]>(selected.map((c) => c.id));
-  const [error, setError] = useState<string | null>(null);
-  useEffect(() => setIds(selected.map((c) => c.id)), [selected]);
-  const save = async () => {
-    setError(null);
-    try {
-      await api(`${base}/categories`, { method: 'PUT', body: { category_ids: ids } });
-      onChange();
-    } catch (e) {
-      setError(e instanceof ApiError && e.fields[0] ? messageFor(e.fields[0].code) : t('profileEditor.categories.saveError'));
-    }
-  };
   return (
     <Section title={t('profileEditor.categories.sectionTitle')}>
       <QueryBlock isPending={all.isPending} isError={all.isError} error={all.error} onRetry={() => all.refetch()}>
@@ -342,7 +405,6 @@ function CategoriesSection({ base, selected, onChange }: { base: string; selecte
               </Checkbox.Root>
             ))}
           </Stack>
-          <HStack><Button size="sm" colorPalette="brand" onClick={save}>{t('profileEditor.categories.saveButton')}</Button></HStack>
           {error && <Text color="danger" role="alert">{error}</Text>}
         </Stack>
       </QueryBlock>
@@ -350,20 +412,8 @@ function CategoriesSection({ base, selected, onChange }: { base: string; selecte
   );
 }
 
-function ContactsSection({ base, contacts, onChange }: { base: string; contacts: Contact[]; onChange: () => void }) {
+function ContactsSection({ rows, setRows, error }: { rows: ContactRow[]; setRows: (r: ContactRow[]) => void; error?: string }) {
   const t = useT();
-  const [rows, setRows] = useState(() => contacts.map((c) => ({ type: c.type, value: c.value, visibility: c.visibility })));
-  const [error, setError] = useState<string | null>(null);
-  useEffect(() => setRows(contacts.map((c) => ({ type: c.type, value: c.value, visibility: c.visibility }))), [contacts]);
-  const save = async () => {
-    setError(null);
-    try {
-      await api(`${base}/contacts`, { method: 'PUT', body: { contacts: rows.filter((r) => r.value.trim()) } });
-      onChange();
-    } catch (e) {
-      setError(e instanceof ApiError && e.fields[0] ? `${messageFor(e.fields[0].code)}` : t('profileEditor.contacts.saveError'));
-    }
-  };
   return (
     <Section title={t('profileEditor.contacts.sectionTitle')} action={<Button size="xs" variant="outline" onClick={() => setRows([...rows, { type: 'PHONE', value: '', visibility: 'PUBLIC' }])}>{t('profileEditor.contacts.addButton')}</Button>}>
       <Stack gap="3">
@@ -391,7 +441,6 @@ function ContactsSection({ base, contacts, onChange }: { base: string; contacts:
             <Button size="sm" variant="ghost" aria-label={t('profileEditor.contacts.removeAriaLabel', { index: i + 1 })} onClick={() => setRows(rows.filter((_, j) => j !== i))}>{t('profileEditor.contacts.removeButton')}</Button>
           </HStack>
         ))}
-        <HStack><Button size="sm" colorPalette="brand" onClick={save}>{t('profileEditor.contacts.saveButton')}</Button></HStack>
         {error && <Text color="danger" role="alert">{error}</Text>}
       </Stack>
     </Section>

@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/google/uuid"
+	"gorm.io/gorm"
 
 	"opensex/backend/internal/models"
 )
@@ -55,6 +56,7 @@ func (r *TaxonomyRepo) DeleteRegion(ctx context.Context, id uuid.UUID) error {
 func (r *TaxonomyRepo) RegionInUse(ctx context.Context, id uuid.UUID) (bool, error) {
 	var n int64
 	err := r.db(ctx).Raw(`SELECT (SELECT count(*) FROM establishments WHERE region_id = @id OR city_id = @id)
+		+ (SELECT count(*) FROM professional_profiles WHERE region_id = @id OR city_id = @id)
 		+ (SELECT count(*) FROM regions WHERE parent_id = @id)`, map[string]any{"id": id}).Scan(&n).Error
 	return n > 0, err
 }
@@ -104,4 +106,27 @@ func (r *TaxonomyRepo) CategoryInUse(ctx context.Context, id uuid.UUID) (bool, e
 	err := r.db(ctx).Raw(`SELECT (SELECT count(*) FROM professional_categories WHERE category_id = @id)
 		+ (SELECT count(*) FROM categories WHERE parent_id = @id)`, map[string]any{"id": id}).Scan(&n).Error
 	return n > 0, err
+}
+
+// SearchCommunes matches the start of a normalized name ("colombes", "saint denis")
+// or of a postal code ("927"). Exact names come first, then shorter names.
+func (r *TaxonomyRepo) SearchCommunes(ctx context.Context, search, postal string, limit int) ([]models.Commune, error) {
+	var out []models.Commune
+	q := r.db(ctx).Joins("JOIN regions d ON d.id = communes.departement_id AND d.is_active")
+	switch {
+	case postal != "":
+		q = q.Where("communes.postal_code LIKE ?", postal+"%").Order("communes.postal_code, communes.name")
+	case search != "":
+		q = q.Where("communes.search_name LIKE ?", search+"%").
+			Order(gorm.Expr("communes.search_name = ? DESC, length(communes.search_name), communes.name, communes.postal_code", search))
+	default:
+		return out, nil
+	}
+	return out, q.Limit(limit).Find(&out).Error
+}
+
+func (r *TaxonomyRepo) CommuneByID(ctx context.Context, id uuid.UUID) (*models.Commune, error) {
+	var c models.Commune
+	err := r.db(ctx).Where("id = ?", id).Take(&c).Error
+	return &c, err
 }

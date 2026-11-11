@@ -335,7 +335,12 @@ func (s *AuthService) Recover(ctx context.Context, username, code, newPassword s
 type LoginInput struct {
 	Username string
 	Password string
+	Space    string // "" or LoginSpaceIndependent
 }
+
+// LoginSpaceIndependent is the self-employed login page: a professional whose
+// account is run by a house must use the professional page instead (ADR-028).
+const LoginSpaceIndependent = "independent"
 
 // Login authenticates a non-admin (admin=false) or an admin (admin=true)
 // account. Admin accounts can only log in through the admin endpoint (§13.6).
@@ -400,6 +405,14 @@ func (s *AuthService) Login(ctx context.Context, in LoginInput, admin bool) (*Au
 	if (u.Role == models.RoleAdmin) != admin {
 		return nil, failed(u, "wrong_endpoint")
 	}
+	independent := s.isIndependent(ctx, u)
+	if in.Space != "" && in.Space != LoginSpaceIndependent {
+		return nil, apperr.Invalid("space", "invalid")
+	}
+	// Checked after the password, so it reveals nothing to someone without it.
+	if in.Space == LoginSpaceIndependent && u.Role == models.RoleProfessional && !independent {
+		return nil, apperr.Forbidden("house_managed_account", "this account is managed by a house: use the professional login")
+	}
 	cols := map[string]any{"failed_login_count": 0, "locked_until": nil, "last_login_at": now}
 	if rehash {
 		if h, err := s.Hasher.Hash(ctx, in.Password); err == nil {
@@ -417,7 +430,7 @@ func (s *AuthService) Login(ctx context.Context, in LoginInput, admin bool) (*Au
 	if err != nil {
 		return nil, err
 	}
-	return &AuthResult{Session: sess, User: u, Independent: s.isIndependent(ctx, u)}, nil
+	return &AuthResult{Session: sess, User: u, Independent: independent}, nil
 }
 
 func (s *AuthService) alertNewAdminDevice(ctx context.Context, u *models.User) {

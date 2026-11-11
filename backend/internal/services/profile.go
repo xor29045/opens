@@ -109,6 +109,10 @@ type ProfileDetail struct {
 	LinkedUser    *models.User
 	LastEditor    *models.User
 	Reasons       []string
+	// Own location (nil when the profile follows its house).
+	Commune     *models.Commune
+	Departement *models.Region
+	Region      *models.Region
 }
 
 func (s *ProfileService) photoURL(ctx context.Context, key string, public bool) string {
@@ -149,6 +153,9 @@ func (s *ProfileService) detail(ctx context.Context, actor *rbac.Actor, p *model
 		if u, err := s.Repos.Users.ByID(ctx, *p.UserID); err == nil {
 			d.LinkedUser = u
 		}
+	}
+	if err := s.loadLocation(ctx, p, d); err != nil {
+		return nil, err
 	}
 	if p.LastEditedBy != nil {
 		if u, err := s.Repos.Users.ByID(ctx, *p.LastEditedBy); err == nil {
@@ -667,6 +674,62 @@ func (s *ProfileService) ReplaceContacts(ctx context.Context, actor *rbac.Actor,
 		}
 		out = rows
 		return nil
+	})
+	return out, err
+}
+
+func (s *ProfileService) loadLocation(ctx context.Context, p *models.Profile, d *ProfileDetail) error {
+	regs, err := s.Repos.Taxonomy.RegionsByIDs(ctx, compactIDs(p.CityID, p.RegionID))
+	if err != nil {
+		return apperr.Internal(err)
+	}
+	if p.CityID != nil {
+		if r, ok := regs[*p.CityID]; ok {
+			d.Departement = &r
+		}
+	}
+	if p.RegionID != nil {
+		if r, ok := regs[*p.RegionID]; ok {
+			d.Region = &r
+		}
+	}
+	if p.CommuneID != nil {
+		cm, err := s.Repos.Taxonomy.CommuneByID(ctx, *p.CommuneID)
+		if err != nil && !database.IsNotFound(err) {
+			return apperr.Internal(err)
+		}
+		if err == nil {
+			d.Commune = cm
+		}
+	}
+	return nil
+}
+
+// UpdateLocation sets the own city and address of a house's professional
+// (by herself or by her manager). An independent sets hers on her
+// establishment, which is the single source of her location.
+func (s *ProfileService) UpdateLocation(ctx context.Context, actor *rbac.Actor, id uuid.UUID, in LocationInput) (*ProfileDetail, error) {
+	if actor.Independent {
+		return nil, apperr.Forbidden("independent_location", "an independent sets her location on her establishment")
+	}
+	loc, err := s.resolveLocation(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	var out *ProfileDetail
+	err = s.tx(ctx, func(ctx context.Context) error {
+		p, err := s.resolve(ctx, actor, id, true)
+		if err != nil {
+			return err
+		}
+		cols := map[string]any{"commune_id": loc.CommuneID, "city_id": loc.CityID, "region_id": loc.RegionID,
+			"address": loc.Address, "address_public": loc.AddressPublic}
+		if err := s.touch(ctx, actor, p, cols); err != nil {
+			return err
+		}
+		p.CommuneID, p.CityID, p.RegionID, p.Address, p.AddressPublic = loc.CommuneID, loc.CityID, loc.RegionID, loc.Address, loc.AddressPublic
+		out, err = s.detail(ctx, actor, p)
+		return err
 	})
 	return out, err
 }

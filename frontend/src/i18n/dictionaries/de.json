@@ -17,8 +17,8 @@
     "searchCloseAriaLabel": "Suche schließen",
     "searchPlaceholder": "Stadt oder Bezirk suchen",
     "searchAriaLabel": "Nach Stadt oder Bezirk suchen",
-    "searchNotFoundTitle": "Kein Bezirk passt dazu",
-    "searchNotFoundAnnounce": "Kein Bezirk entspricht deiner Suche."
+    "searchNotFoundTitle": "Keine passende Stadt und kein passendes Département",
+    "searchNotFoundAnnounce": "Keine Stadt und kein Département passt zu deiner Suche."
   },
   "footer": {
     "tagline": "Die Profis der Partnerhäuser, ohne Konto erstellen zu müssen.",
@@ -121,7 +121,10 @@
     "filtersButton": "Filter",
     "clearButton": "Löschen",
     "resetButton": "Zurücksetzen",
-    "applyButton": "Anwenden"
+    "applyButton": "Anwenden",
+    "communeLabel": "Stadt",
+    "allCommunes": "Alle Städte",
+    "profileCount": "{count} Profil(e)"
   },
   "favorites": {
     "title": "Meine Favoriten",
@@ -255,7 +258,10 @@
       "savedCheckbox": "Ich habe diese Codes sicher aufbewahrt.",
       "continueButton": "Weiter",
       "fileHeader": "Opensex — Wiederherstellungscodes (Einmalnutzung)"
-    }
+    },
+    "houseManagedNotice": "Dieses Konto wird von deinem Haus verwaltet: Es kann den Bereich für Selbstständige nicht nutzen. Melde dich über die Seite für Professionelle an.",
+    "houseManagedGoToSpace": "Zu meinem Bereich",
+    "houseManagedGoToLogin": "Login für Professionelle"
   },
   "account": {
     "pageTitles": {
@@ -516,11 +522,47 @@
     }
   },
   "attributes": {
-    "hair": { "BLONDE": "Blond", "BROWN": "Braun", "BLACK": "Schwarz", "RED": "Rot", "GREY": "Grau", "OTHER": "Andere" },
-    "eye": { "BLUE": "Blau", "GREEN": "Grün", "BROWN": "Braun", "HAZEL": "Haselnussbraun", "GREY": "Grau", "BLACK": "Schwarz", "OTHER": "Andere" },
-    "skin": { "FAIR": "Sehr hell", "LIGHT": "Hell", "MEDIUM": "Mittel", "OLIVE": "Olivfarben", "TAN": "Gebräunt", "BROWN": "Braun", "DARK": "Dunkel" },
-    "gender": { "FEMALE": "Frau", "MALE": "Mann", "TRANS_WOMAN": "Trans-Frau", "TRANS_MAN": "Trans-Mann", "NON_BINARY": "Nicht-binär" },
-    "bodyType": { "SLIM": "Schlank", "ATHLETIC": "Sportlich", "AVERAGE": "Durchschnittlich", "CURVY": "Kurvig", "PLUS_SIZE": "Mollig", "MUSCULAR": "Muskulös" }
+    "hair": {
+      "BLONDE": "Blond",
+      "BROWN": "Braun",
+      "BLACK": "Schwarz",
+      "RED": "Rot",
+      "GREY": "Grau",
+      "OTHER": "Andere"
+    },
+    "eye": {
+      "BLUE": "Blau",
+      "GREEN": "Grün",
+      "BROWN": "Braun",
+      "HAZEL": "Haselnussbraun",
+      "GREY": "Grau",
+      "BLACK": "Schwarz",
+      "OTHER": "Andere"
+    },
+    "skin": {
+      "FAIR": "Sehr hell",
+      "LIGHT": "Hell",
+      "MEDIUM": "Mittel",
+      "OLIVE": "Olivfarben",
+      "TAN": "Gebräunt",
+      "BROWN": "Braun",
+      "DARK": "Dunkel"
+    },
+    "gender": {
+      "FEMALE": "Frau",
+      "MALE": "Mann",
+      "TRANS_WOMAN": "Trans-Frau",
+      "TRANS_MAN": "Trans-Mann",
+      "NON_BINARY": "Nicht-binär"
+    },
+    "bodyType": {
+      "SLIM": "Schlank",
+      "ATHLETIC": "Sportlich",
+      "AVERAGE": "Durchschnittlich",
+      "CURVY": "Kurvig",
+      "PLUS_SIZE": "Mollig",
+      "MUSCULAR": "Muskulös"
+    }
   },
   "profileEditor": {
     "titleManager": "Profil bearbeiten",
@@ -624,7 +666,10 @@
       "passwordLabel": "Passwort",
       "passwordPlaceholder": "Mindestens 12 Zeichen",
       "createButton": "Zugänge erstellen"
-    }
+    },
+    "saveAll": "Speichern",
+    "unsavedChanges": "Ungespeicherte Änderungen",
+    "photosSavedImmediately": "Fotos werden sofort beim Hinzufügen gespeichert; alles andere mit dieser Schaltfläche."
   },
   "photoManager": {
     "sectionTitle": "Fotos ({count}/12)",
@@ -817,5 +862,20 @@
       "emptyPayments": "Keine Zahlungen.",
       "paymentsCaption": "Zahlungen"
     }
+  },
+  "location": {
+    "title": "Standort",
+    "hint": "Gib deine Stadt oder Postleitzahl ein: Dein Département wird automatisch ausgefüllt und macht dich in der Suche sichtbar.",
+    "cityLabel": "Stadt",
+    "cityPlaceholder": "z. B. Colombes oder 92700",
+    "noResult": "Keine passende Stadt.",
+    "pickFromList": "Wähle deine Stadt aus der Liste.",
+    "departementLabel": "Département",
+    "departementPlaceholder": "Aus der Stadt abgeleitet",
+    "addressLabel": "Adresse (optional)",
+    "addressPublicLabel": "Adresse öffentlich anzeigen",
+    "save": "Speichern",
+    "saved": "Standort gespeichert.",
+    "hintHouse": "Gib die Stadt oder Postleitzahl ein: Das Département wird automatisch ausgefüllt. Sobald gesetzt, ersetzt diese Stadt die des Hauses in der Suche und im Profil."
   }
 }

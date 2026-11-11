@@ -17,8 +17,8 @@
     "searchCloseAriaLabel": "Chiudi la ricerca",
     "searchPlaceholder": "Cerca una città o una provincia",
     "searchAriaLabel": "Cerca per città o provincia",
-    "searchNotFoundTitle": "Nessuna provincia corrisponde",
-    "searchNotFoundAnnounce": "Nessuna provincia corrisponde alla tua ricerca."
+    "searchNotFoundTitle": "Nessuna città o dipartimento corrispondente",
+    "searchNotFoundAnnounce": "Nessuna città o dipartimento corrisponde alla tua ricerca."
   },
   "footer": {
     "tagline": "I/le professionisti delle case partner, senza bisogno di creare un account.",
@@ -121,7 +121,10 @@
     "filtersButton": "Filtri",
     "clearButton": "Cancella",
     "resetButton": "Ripristina",
-    "applyButton": "Applica"
+    "applyButton": "Applica",
+    "communeLabel": "Città",
+    "allCommunes": "Tutte le città",
+    "profileCount": "{count} profilo/i"
   },
   "favorites": {
     "title": "I miei preferiti",
@@ -255,7 +258,10 @@
       "savedCheckbox": "Ho salvato questi codici in un posto sicuro.",
       "continueButton": "Continua",
       "fileHeader": "Opensex — codici di recupero (uso unico)"
-    }
+    },
+    "houseManagedNotice": "Questo account è gestito dalla tua casa: non può usare lo spazio indipendenti. Accedi dalla pagina delle professioniste.",
+    "houseManagedGoToSpace": "Vai al mio spazio",
+    "houseManagedGoToLogin": "Accesso professioniste"
   },
   "account": {
     "pageTitles": {
@@ -516,11 +522,47 @@
     }
   },
   "attributes": {
-    "hair": { "BLONDE": "Biondi", "BROWN": "Castani", "BLACK": "Neri", "RED": "Rossi", "GREY": "Grigi", "OTHER": "Altro" },
-    "eye": { "BLUE": "Azzurri", "GREEN": "Verdi", "BROWN": "Marroni", "HAZEL": "Nocciola", "GREY": "Grigi", "BLACK": "Neri", "OTHER": "Altro" },
-    "skin": { "FAIR": "Molto chiara", "LIGHT": "Chiara", "MEDIUM": "Media", "OLIVE": "Olivastra", "TAN": "Abbronzata", "BROWN": "Scura", "DARK": "Molto scura" },
-    "gender": { "FEMALE": "Donna", "MALE": "Uomo", "TRANS_WOMAN": "Donna trans", "TRANS_MAN": "Uomo trans", "NON_BINARY": "Non binario" },
-    "bodyType": { "SLIM": "Slanciata", "ATHLETIC": "Atletica", "AVERAGE": "Media", "CURVY": "Formosa", "PLUS_SIZE": "Taglia forte", "MUSCULAR": "Muscolosa" }
+    "hair": {
+      "BLONDE": "Biondi",
+      "BROWN": "Castani",
+      "BLACK": "Neri",
+      "RED": "Rossi",
+      "GREY": "Grigi",
+      "OTHER": "Altro"
+    },
+    "eye": {
+      "BLUE": "Azzurri",
+      "GREEN": "Verdi",
+      "BROWN": "Marroni",
+      "HAZEL": "Nocciola",
+      "GREY": "Grigi",
+      "BLACK": "Neri",
+      "OTHER": "Altro"
+    },
+    "skin": {
+      "FAIR": "Molto chiara",
+      "LIGHT": "Chiara",
+      "MEDIUM": "Media",
+      "OLIVE": "Olivastra",
+      "TAN": "Abbronzata",
+      "BROWN": "Scura",
+      "DARK": "Molto scura"
+    },
+    "gender": {
+      "FEMALE": "Donna",
+      "MALE": "Uomo",
+      "TRANS_WOMAN": "Donna trans",
+      "TRANS_MAN": "Uomo trans",
+      "NON_BINARY": "Non binario"
+    },
+    "bodyType": {
+      "SLIM": "Slanciata",
+      "ATHLETIC": "Atletica",
+      "AVERAGE": "Media",
+      "CURVY": "Formosa",
+      "PLUS_SIZE": "Taglia forte",
+      "MUSCULAR": "Muscolosa"
+    }
   },
   "profileEditor": {
     "titleManager": "Modifica il profilo",
@@ -624,7 +666,10 @@
       "passwordLabel": "Password",
       "passwordPlaceholder": "Minimo 12 caratteri",
       "createButton": "Crea gli accessi"
-    }
+    },
+    "saveAll": "Salva",
+    "unsavedChanges": "Modifiche non salvate",
+    "photosSavedImmediately": "Le foto vengono salvate appena aggiunte; tutto il resto con questo pulsante."
   },
   "photoManager": {
     "sectionTitle": "Foto ({count}/12)",
@@ -817,5 +862,20 @@
       "emptyPayments": "Nessun pagamento.",
       "paymentsCaption": "Pagamenti"
     }
+  },
+  "location": {
+    "title": "Posizione",
+    "hint": "Scrivi la tua città o il CAP: il dipartimento viene compilato automaticamente e ti rende visibile nella ricerca.",
+    "cityLabel": "Città",
+    "cityPlaceholder": "Es. Colombes o 92700",
+    "noResult": "Nessuna città corrispondente.",
+    "pickFromList": "Scegli la tua città dall’elenco.",
+    "departementLabel": "Dipartimento",
+    "departementPlaceholder": "Ricavato dalla città",
+    "addressLabel": "Indirizzo (facoltativo)",
+    "addressPublicLabel": "Mostra l’indirizzo pubblicamente",
+    "save": "Salva",
+    "saved": "Posizione salvata.",
+    "hintHouse": "Scrivi la città o il CAP: il dipartimento viene compilato automaticamente. Una volta indicata, questa città sostituisce quella della casa nella ricerca e sul profilo."
   }
 }
